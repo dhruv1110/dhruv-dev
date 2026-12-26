@@ -1,0 +1,211 @@
+.experiment {
+  background: light-dark(#eee9fc, #29223e);
+  --chart: light-dark(#6840bf, #c9afff);
+  --soft: light-dark(#d8cef1, #453a60);
+  --selected: light-dark(#ba4115, #ff9966);
+}
+.experiment .topline label {
+  font-size: 13px;
+  letter-spacing: 0;
+  font-family: var(--sans);
+  font-weight: 600;
+}
+.experiment .plot {
+  position: relative;
+  margin: 16px 0 5px;
+  background:
+    linear-gradient(var(--soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--soft) 1px, transparent 1px);
+  background-size: 10% 20%;
+  border-bottom: 1px solid var(--ink);
+  height: 190px;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plotlabel {
+  position: absolute;
+  top: 7px;
+  left: 2px;
+  font: 500 10px var(--mono);
+  color: var(--sub);
+}
+.plot .best {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  text-align: end;
+  font-size: 11px;
+  font-weight: 500;
+}
+.plot .best b {
+  font-size: 22px;
+  display: block;
+  color: var(--chart);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.experiment .control {
+  font-weight: 600;
+  font-size: 13px;
+  margin: 7px 0;
+}
+.control output {
+  color: var(--chart);
+  font: 600 14px var(--mono);
+  margin-left: 3px;
+}
+.experiment input {
+  accent-color: var(--chart);
+  width: 48%;
+  min-width: 65px;
+  height: 38px;
+  cursor: ew-resize;
+  margin: 0;
+  flex: 1;
+}
+.runbuttons button {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 42px;
+}
+.runbuttons .compare {
+  background: var(--ink);
+  color: var(--bg);
+  padding-inline: 15px;
+  border-radius: 7px;
+}
+.history {
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
+.experiment .verdict {
+  line-height: 1.42;
+  font-size: 14px;
+  min-height: 3em;
+  text-wrap: pretty;
+  margin-top: 4px;
+}
+.experiment table {
+  width: 100%;
+  margin: 12px 0 0;
+  font-size: 12px;
+  border-collapse: collapse;
+  color: inherit;
+}
+.experiment :is(th, td) {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--soft);
+  font-weight: 500;
+}
+.experiment caption {
+  text-align: left;
+  font-weight: 650;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.experiment tr.chosen td {
+  font-weight: 700;
+  color: var(--chart);
+}
+.runs .control {
+  gap: 12px;
+}
+.shell .audit-list {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--soft);
+}
+.experiment .plotlabel {
+  font: 500 12px var(--sans);
+  max-width: 60%;
+  color: var(--ink);
+  font-size: 12px;
+}
+.experiment .plot .best {
+  font-size: 12px;
+  font-weight: 600;
+}
+.experiment .plot svg {
+  font-family: var(--sans);
+}
+.experiment .plot svg circle {
+  transition: opacity 0.2s;
+}
+.experiment .audit-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.experiment .audit-list div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.experiment .audit-list b {
+  font-size: 14px;
+  font-weight: 650;
+}
+.runs .runbuttons {
+  gap: 6px;
+}
+.runs .runbuttons .compare {
+  padding-inline: 12px;
+}
+.shell .goalpicker {
+  background: light-dark(#ded6f3, #1a152b);
+  width: 100%;
+  margin-top: 14px;
+}
+.shell .goalpicker button {
+  flex: 1;
+  color: var(--ink);
+  padding-inline: 4px;
+  min-height: 40px;
+  font-size: 13px;
+}
+.shell .goalpicker button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--hue);
+  box-shadow: 0 1px 4px #28185814;
+}
+.experiment .runbuttons {
+  margin-top: 12px;
+}
+.runs .experiment .plot {
+  margin-top: 11px;
+}
+.experiment .plot .best b {
+  font-size: 20px;
+}
+.experiment .runbuttons .history {
+  padding-inline: 2px;
+}
+
+@container (max-width:410px) {
+  .runbuttons button {
+    font-size: 12px;
+  }
+  .runbuttons .compare {
+    padding-inline: 10px;
+  }
+  .shell .experiment select {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .experiment .control {
+    font-size: 12px;
+  }
+  .shell .goalpicker button {
+    font-size: 12px;
+  }
+  .runs .runbuttons button {
+    font-size: 12px;
+  }
+}

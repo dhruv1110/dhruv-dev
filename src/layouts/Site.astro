@@ -1,0 +1,123 @@
+---
+import { home, projects } from '../data/projects.js';
+import symbols from '../assets/symbols.svg?raw';
+import { structuredData } from '../lib/seo.js';
+import '../styles/site.css';
+import '../demos/ondeviceguard/style.css';
+import '../demos/posttune-audit/style.css';
+import '../demos/rexf/style.css';
+import '../demos/jcachex/style.css';
+const { project } = Astro.props;
+const title = project?.title ?? home.title;
+const description = project?.caption ?? home.description;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/share/' + (project?.slug ?? 'home') + '.png', Astro.site);
+const schema = structuredData(Astro.site, project);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Open tools" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
+    />
+  </head>
+  <body>
+    <div id="open-four">
+      <a class="skip" href="#content">
+        Skip to content
+      </a>
+      <Fragment set:html={symbols} />
+      <div class:list={['shell', { detail: !!project }]} id="of-top">
+        <header class="between">
+          <a
+            class="brand"
+            href="/"
+            aria-current={project ? undefined : 'page'}
+            aria-label="Open tools home"
+          >
+            <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">
+              <g fill="currentColor">
+                <path d="M1 2h8a8 8 0 0 1 8 8v7H9a8 8 0 0 1-8-8Zm34 0h-8a8 8 0 0 0-8 8v7h8a8 8 0 0 0 8-8ZM1 34h8a8 8 0 0 0 8-8v-7H9a8 8 0 0 0-8 8Z" />
+                <circle cx="27" cy="27" r="8" fill="var(--green)" />
+              </g>
+            </svg>
+            Open tools
+          </a>
+          <nav class="projectlinks" aria-label="Project pages">
+            {projects.map((p) => (
+              <a
+                class={p.key}
+                href={'/' + p.slug + '/'}
+                aria-current={project?.slug === p.slug ? 'page' : undefined}
+              >
+                {p.name}
+              </a>
+            ))}
+          </nav>
+          <nav class="outside" aria-label="More links">
+            <a
+              href={project?.github ?? 'https://github.com/dhruv1110'}
+              target="_blank"
+              rel="noopener"
+              class="github"
+            >
+              <svg class="ico git">
+                <use href="#of-git" />
+              </svg>
+              GitHub{' '}
+              <svg class="ico">
+                <use href="#of-out" />
+              </svg>
+            </a>
+          </nav>
+        </header>
+        <main id="content">
+          <noscript>
+            <p style="padding:1em var(--edge)">
+              These examples show sample results. Enable JavaScript to change the settings.
+            </p>
+          </noscript>
+          <slot />
+        </main>
+        <footer class="between">
+          <a href="https://github.com/dhruv1110?tab=repositories" target="_blank" rel="noopener">
+            <svg class="ico git">
+              <use href="#of-git" />
+            </svg>
+            All repositories{' '}
+            <svg class="ico">
+              <use href="#of-out" />
+            </svg>
+          </a>
+          <a href="#of-top">
+            Back to top{' '}
+            <svg class="ico up">
+              <use href="#of-next" />
+            </svg>
+          </a>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

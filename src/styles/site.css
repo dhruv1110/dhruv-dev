@@ -1,0 +1,876 @@
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  background: light-dark(#eeefe9, #0f1110);
+}
+body {
+  margin: 0;
+  padding: clamp(0px, calc(5vw - 32px), 24px);
+}
+#open-four {
+  max-width: 1120px;
+  margin: auto;
+  container-type: inline-size;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sans: 'DM Sans', Arial, sans-serif;
+  --bg: light-dark(#f9f9f4, #141615);
+  --ink: light-dark(#18221f, #f0f3ed);
+  --sub: light-dark(#485450, #c2c9c3);
+  --line: light-dark(#d8dcd4, #393f3a);
+  --paper: light-dark(#ffffff, #232724);
+  --green: light-dark(#027657, #83e4b4);
+  --edge: clamp(16px, 4.9cqw, 54px);
+}
+.skip {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 12px;
+  transform: translateY(-140%);
+  padding: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 15px var(--sans);
+}
+.skip:focus {
+  transform: none;
+}
+.shell * {
+  box-sizing: border-box;
+}
+.shell :is(h1, h2, h3, p, figure) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+.shell :is(button, a) {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  text-decoration: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  min-width: 0;
+  min-height: 0;
+}
+.shell [hidden] {
+  display: none !important;
+}
+.shell .ico {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.shell .git {
+  fill: currentColor;
+  stroke: none;
+  width: 18px;
+  height: 18px;
+}
+.shell .primary {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 7px;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  transition: transform 0.18s;
+}
+.shell .primary:hover {
+  transform: translateY(-2px);
+}
+.shell {
+  font: 400 15px/1.5 var(--sans);
+  letter-spacing: -0.012em;
+  text-align: start;
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: clip;
+}
+.shell :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid #fbfcfe;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #1547ae;
+}
+.shell .between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.shell :is(header, footer) {
+  padding-inline: var(--edge);
+  min-height: clamp(65px, 7.8cqw, 82px);
+}
+.shell header {
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 4;
+}
+.brand {
+  font-size: clamp(20px, 2.55cqw, 26px);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.06em;
+}
+.brand svg {
+  width: clamp(25px, 3.3cqw, 35px);
+  height: auto;
+}
+header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3cqw, 32px);
+  font-weight: 600;
+  font-size: 14px;
+}
+header .github {
+  font-size: 14px;
+  min-height: 44px;
+}
+.hero {
+  overflow: clip;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  align-items: center;
+  padding: 0 0 0 var(--edge);
+  position: relative;
+  isolation: isolate;
+}
+.headline {
+  padding: clamp(25px, 4.3cqw, 49px) 0;
+}
+.headline h1 {
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  font-weight: 750;
+  font-size: 6.3cqw;
+}
+.headline h1 em {
+  font-size: 1.03em;
+  color: var(--green);
+  font-weight: 550;
+  letter-spacing: -0.061em;
+}
+.headline p {
+  max-width: 27em;
+  font-size: clamp(15px, 1.72cqw, 18px);
+  line-height: 1.5;
+  margin-top: 17px;
+  text-wrap: pretty;
+  color: var(--sub);
+  letter-spacing: -0.015em;
+}
+.art {
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+}
+.pad {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.pad .keyface {
+  transition: transform 0.18s;
+}
+.pad a:hover .keyface,
+.pad a:focus-visible .keyface {
+  transform: translateY(7px);
+}
+.pad a:active .keyface {
+  transform: translateY(12px);
+}
+.pad a:focus-visible .keyface {
+  filter: drop-shadow(0 -4px #fff) drop-shadow(0 -3px #214bc9);
+}
+.privacy {
+  --hue: light-dark(#067454, #77e3ae);
+  --cap: #96e1bb;
+  --printed: #104e3c;
+}
+.model {
+  --hue: light-dark(#2259a5, #8dc4ff);
+  --cap: #a6cbff;
+  --printed: #143e76;
+}
+.cache {
+  --hue: light-dark(#a74510, #ffb67e);
+  --cap: #ffb580;
+  --printed: #723009;
+}
+.runs {
+  --hue: light-dark(#6d40b5, #c5a6ff);
+  --cap: #c9b4fc;
+  --printed: #48277c;
+}
+.index {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-inline: var(--edge);
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+}
+.index a {
+  position: relative;
+  justify-content: start;
+  font-size: clamp(13px, 1.55cqw, 16px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  padding: 22px 1.7cqw;
+  gap: 13px 10px;
+  line-height: 1.28;
+  transition: background 0.18s;
+}
+.index a + a:before {
+  position: absolute;
+  content: '';
+  left: 0;
+  width: 1px;
+  background: var(--line);
+  inset-block: 14%;
+}
+.index a:hover {
+  color: var(--hue);
+}
+.chip {
+  width: clamp(33px, 4.1cqw, 42px);
+  height: clamp(33px, 4.1cqw, 42px);
+  border-radius: 10px;
+  background: var(--cap);
+  color: var(--printed);
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow:
+    inset 0 1px 2px #fffa,
+    inset 0 -2px 0 #0001,
+    0 2px 0 color-mix(in srgb, var(--printed) 46%, var(--cap));
+  transition: transform 0.18s;
+}
+.index a:hover .chip {
+  transform: translateY(-3px);
+}
+.chip .ico {
+  width: 55%;
+  height: 55%;
+  stroke-width: 2;
+}
+.index .arrow {
+  height: 15px;
+  width: 15px;
+  color: var(--sub);
+  display: block;
+  grid-area: 1/3;
+  margin: 0;
+}
+.chapter {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 0.89fr) minmax(0, 1.11fr);
+  column-gap: 5.6cqw;
+  align-items: center;
+  padding: clamp(32px, 4.7cqw, 54px) var(--edge);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 10px;
+}
+.chapter.reverse {
+  grid-template-columns: minmax(0, 1.11fr) minmax(0, 0.89fr);
+}
+.chapter.reverse .demo {
+  grid-column: 1;
+  grid-row: 1;
+}
+.chapter.reverse .copy {
+  grid-column: 2;
+  grid-row: 1;
+}
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 clamp(13px, 1.55cqw, 16px)/1.35 var(--mono);
+  color: var(--hue);
+  letter-spacing: -0.04em;
+}
+.byline .ico {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+.chapter h2 {
+  font-size: clamp(27px, 3.65cqw, 40px);
+  font-weight: 700;
+  line-height: 1.09;
+  letter-spacing: -0.051em;
+  margin: 14px 0;
+  text-wrap: balance;
+}
+.chapter .copy p {
+  font-size: clamp(14px, 1.6cqw, 17px);
+  color: var(--sub);
+  text-wrap: pretty;
+  line-height: 1.53;
+}
+.stack {
+  font-size: clamp(12px, 1.3cqw, 14px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 15px;
+}
+.actions {
+  display: flex;
+  gap: clamp(12px, 2cqw, 22px);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.shell .start {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  gap: 10px;
+  padding: 0 16px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 8px;
+}
+.start:hover {
+  background: var(--hue);
+}
+.actions a,
+footer a {
+  gap: 5px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.actions a:not(.start):hover,
+.shell .github:hover,
+footer a:hover {
+  color: var(--green);
+}
+.actions a .ico,
+header .github .ico:last-child {
+  height: 14px;
+  width: 14px;
+}
+.demo {
+  border-radius: 17px;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  position: relative;
+  align-items: stretch;
+  justify-content: center;
+  padding: clamp(18px, 2.45cqw, 26px);
+  font-size: 14px;
+  min-width: 0;
+  overflow: clip;
+}
+.shell .switcher {
+  display: flex;
+  padding: 3px;
+  align-items: center;
+  gap: 2px;
+  background: #0003;
+  border-radius: 9px;
+  align-self: center;
+  max-width: 100%;
+}
+.shell .switcher button {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 clamp(8px, 1.4cqw, 16px);
+  min-height: 36px;
+  white-space: nowrap;
+  color: inherit;
+  border-radius: 7px;
+}
+.switcher button:hover {
+  background: #ffffff1f;
+}
+.switcher button[aria-pressed='true'] {
+  background: #fffef4;
+  color: #172d23;
+  box-shadow: 0 1px 4px #0001;
+}
+.topline {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.028em;
+}
+.cachebox label,
+.recipe label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shell select {
+  font: 600 13px var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  padding: 0 10px;
+  height: 38px;
+  border-radius: 8px;
+  cursor: pointer;
+  max-width: 100%;
+}
+footer {
+  font-size: 13px;
+  color: var(--sub);
+}
+.up {
+  transform: rotate(-90deg);
+}
+.index a:first-child {
+  padding-left: 0;
+}
+.index a:last-child {
+  padding-right: 0;
+}
+.index .chip {
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
+}
+.index a > span:nth-child(2) {
+  align-self: start;
+  grid-area: 2/1/3/4;
+  font-size: clamp(14px, 1.7cqw, 18px);
+  text-wrap: pretty;
+  max-width: 13.6em;
+}
+.index a small {
+  grid-area: 1/2;
+  color: var(--hue);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.035em;
+  font-size: clamp(12px, 1.43cqw, 15px);
+}
+.index a:hover .arrow {
+  transform: translateX(3px);
+}
+.shell header .brand {
+  font: 800 clamp(20px, 2.5cqw, 26px) var(--sans);
+  letter-spacing: -0.06em;
+  min-height: 44px;
+}
+.shell header .projectlinks {
+  gap: clamp(14px, 2.3cqw, 30px);
+  font-size: clamp(13px, 1.43cqw, 15px);
+}
+.projectlinks a {
+  font-weight: 600;
+  min-height: 44px;
+  gap: 6px;
+  letter-spacing: -0.018em;
+  position: relative;
+}
+.projectlinks a:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: var(--cap);
+  box-shadow: inset 0 -1px 1px #0003;
+}
+.projectlinks a[aria-current],
+.projectlinks a:hover {
+  color: var(--hue);
+}
+.projectlinks a[aria-current]:after {
+  position: absolute;
+  content: '';
+  height: 2px;
+  background: var(--hue);
+  bottom: 4px;
+  left: 0;
+  right: 0;
+}
+
+.chapter .copy p.pitch {
+  margin-top: 12px;
+}
+.chapter .copy p.buildnote {
+  font-size: 13px;
+  margin-top: 15px;
+  line-height: 1.48;
+  color: var(--hue);
+}
+.chapter .actions .start {
+  gap: 7px;
+  text-decoration: none;
+}
+.chapter .actions .start svg {
+  width: 17px;
+  height: 17px;
+}
+.chapter .actions {
+  gap: 15px;
+}
+.chapter .actions a:not(.start) {
+  font-size: 13px;
+}
+
+@container (max-width:880px) {
+  .chapter {
+    column-gap: 3.9cqw;
+  }
+  .actions {
+    gap: 12px;
+  }
+  .actions a,
+  .shell .start {
+    font-size: 13px;
+  }
+  .shell .start {
+    padding-inline: 11px;
+    gap: 6px;
+  }
+  .demo {
+    padding: 16px;
+  }
+  .shell .switcher button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}
+
+@container (max-width:875px) {
+  .index a {
+    column-gap: 7px;
+  }
+  .index .arrow {
+    display: none;
+  }
+  .index a > span:nth-child(2) {
+    font-size: 15px;
+  }
+  .index .chip {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+@container (max-width:850px) {
+  .chapter .actions .start {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .chapter .actions {
+    gap: 12px;
+  }
+}
+
+@container (max-width:734px) {
+  .shell header.between {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    padding-top: 7px;
+  }
+  .shell header .brand {
+    justify-self: start;
+  }
+  .shell header .outside {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .shell header .projectlinks {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .shell .projectlinks a {
+    font-size: clamp(12px, 2.4cqw, 15px);
+    letter-spacing: -0.03em;
+  }
+}
+
+@container (max-width:715px) {
+  .shell header {
+    min-height: 62px;
+  }
+  header .github,
+  header nav {
+    font-size: 13px;
+  }
+  .index {
+    grid-template-columns: 1fr 1fr;
+  }
+  .index a {
+    font-size: 15px;
+    padding: 16px;
+    row-gap: 9px;
+  }
+  .index .arrow {
+    display: block;
+  }
+  .index a:nth-child(3) {
+    padding-left: 0;
+  }
+  .index a:nth-child(3):before {
+    display: none;
+  }
+  .index a:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .chapters .chapter {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 35px;
+    gap: 20px;
+  }
+  .chapter .copy {
+    display: contents;
+  }
+  .byline {
+    font-size: 14px;
+  }
+  .chapter .copy h2 {
+    font-size: clamp(27px, 5.5cqw, 35px);
+    margin: -7px 0 -10px;
+    text-wrap: pretty;
+  }
+  .chapter .copy p {
+    font-size: 15px;
+  }
+  .chapter .stack {
+    margin: -11px 0 0;
+    font-size: 13px;
+  }
+  .chapter .actions {
+    order: 3;
+    margin: 0;
+  }
+  .chapter .actions .start {
+    padding: 0 12px;
+  }
+  .chapter .demo {
+    order: 2;
+    padding: clamp(16px, 4cqw, 26px);
+  }
+  .hero {
+    grid-template-columns: 56% 44%;
+  }
+  .headline p {
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .headline {
+    padding: 29px 0;
+  }
+
+  .index a:nth-child(2) {
+    padding-right: 0;
+  }
+  .index a small {
+    font-size: 14px;
+  }
+  .index a > span:nth-child(2) {
+    max-width: 18em;
+  }
+  .chapter .copy p.buildnote,
+  .chapter .copy p.pitch {
+    margin-top: -6px;
+  }
+}
+
+@container (max-width:525px) {
+  .hero {
+    display: block;
+    padding: 0 var(--edge);
+  }
+  .headline {
+    padding: 28px 0 24px;
+  }
+  .headline h1 {
+    font-size: 9cqw;
+  }
+  .headline p {
+    font-size: 15px;
+    max-width: 100%;
+    margin-top: 15px;
+  }
+  .art {
+    position: absolute;
+    right: -2%;
+    z-index: 1;
+    width: 38%;
+    top: 3%;
+  }
+  .pad {
+    margin: 0;
+  }
+  .index .arrow {
+    display: none;
+  }
+  .index a {
+    font-size: 14px;
+    padding: 14px 9px;
+    column-gap: 6px;
+  }
+  .index .chip {
+    width: 26px;
+    height: 26px;
+  }
+  .github .ico:last-child {
+    display: none;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .shell .switcher button {
+    min-height: 39px;
+  }
+  .index a small {
+    font-size: 13px;
+  }
+  .index a > span:nth-child(2) {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+@container (max-width:440px) {
+  .shell.detail header a.github {
+    font-size: 12px;
+  }
+}
+
+@container (max-width:435px) {
+  .shell .projectlinks a:before {
+    display: none;
+  }
+  .shell .projectlinks a {
+    font-size: clamp(11px, 3.25cqw, 14px);
+  }
+  .shell .projectlinks a[aria-current] {
+    font-weight: 750;
+  }
+  .chapter .actions .start {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .chapter .actions {
+    gap: 12px;
+  }
+}
+
+@container (max-width:410px) {
+  .headline p {
+    font-size: 14px;
+  }
+  .shell header nav {
+    gap: 12px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 22px;
+  }
+  .shell .github {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .index a {
+    font-size: 12px;
+  }
+  .chapter .demo {
+    padding: 14px;
+  }
+  .shell .switcher button {
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+  .topline {
+    font-size: 10px;
+  }
+}
+
+@container (max-width:390px) {
+  .index a small {
+    font-size: 12px;
+  }
+  .index a > span:nth-child(2) {
+    font-size: 13px;
+  }
+}
+
+@container (max-width:360px) {
+  .shell .projectlinks a {
+    font-size: 3.3cqw;
+  }
+  .chapter .actions {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+@media (pointer: coarse) {
+  .shell :is(.switcher button, .runbuttons button, select, .cachebox .reset) {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (max-width: 640px) {
+  #open-four .shell {
+    border: 0;
+    border-radius: 0;
+  }
+}
+main:has(.index a:nth-child(1):is(:hover, :focus-visible)) #of-caps a:nth-child(1) .keyface,
+main:has(.index a:nth-child(2):is(:hover, :focus-visible)) #of-caps a:nth-child(2) .keyface,
+main:has(.index a:nth-child(3):is(:hover, :focus-visible)) #of-caps a:nth-child(3) .keyface,
+main:has(.index a:nth-child(4):is(:hover, :focus-visible)) #of-caps a:nth-child(4) .keyface {
+  transform: translateY(9px);
+}

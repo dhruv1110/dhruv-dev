@@ -1,0 +1,41 @@
+---
+import Site from '../layouts/Site.astro';
+import Chapter from '../components/Chapter.astro';
+import Keypad from '../components/Keypad.astro';
+import Icon from '../components/Icon.astro';
+import { projects } from '../data/projects.js';
+---
+
+<Site>
+  <div class="hero">
+    <div class="headline">
+      <h1>
+        What are you
+        <br />
+        <em>trying to fix?</em>
+      </h1>
+      <p>
+        Try four open-source tools with sample data. Pick a project to see how it works and how to
+        add it to your app.
+      </p>
+    </div>
+    <Keypad />
+  </div>
+  <nav class="index" aria-label="Open a project page">
+    {projects.map((project) => (
+      <a class={project.key} href={'/' + project.slug + '/'}>
+        <span class="chip">
+          <Icon name={project.icon} />
+        </span>
+        <span>{project.question}</span>
+        <Icon name="next" class="arrow" />
+        <small>{project.name}</small>
+      </a>
+    ))}
+  </nav>
+  <div class="chapters">
+    {projects.map((project, i) => (
+      <Chapter project={project} reverse={i % 2 === 1} />
+    ))}
+  </div>
+</Site>

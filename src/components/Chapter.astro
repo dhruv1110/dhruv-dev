@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+import { renderDemo } from '../demos/render.js';
+const { project, detail = false, reverse = false } = Astro.props;
+const { demo, guide } = renderDemo(project, detail);
+const heading = 'of-' + project.key + '-title';
+---
+
+<section
+  class:list={['chapter', project.key, { reverse }]}
+  data-demo={project.slug}
+  id={'of-' + project.key}
+  aria-labelledby={heading}
+>
+  <div class="copy">
+    <div class="byline">
+      <Icon name={project.icon} />
+      {detail ? 'Interactive example' : project.name}
+    </div>
+    <h2 id={heading}>{detail ? project.headline : project.homeHeadline}</h2>
+    <p>{detail ? project.explain : project.summary}</p>
+    {!detail && project.note && (
+      <p class={project.key === 'privacy' ? 'buildnote' : 'pitch'}>{project.note}</p>
+    )}
+    <div class="stack">{project.stack}</div>
+    {!detail && (
+      <div class="actions">
+        <a class="start" href={'/' + project.slug + '/'}>
+          Explore {project.name} <Icon name="next" />
+        </a>
+        <a
+          href={project.github}
+          aria-label={project.name + ' on GitHub'}
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub <Icon name="out" />
+        </a>
+      </div>
+    )}
+  </div>
+  <Fragment set:html={demo} />
+  {detail && project.availability && (
+    <div class="availability">
+      {project.availability.map(([title, body]) => (
+        <div>
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </div>
+      ))}
+    </div>
+  )}
+  {detail && (
+    <div class="story">
+      <h2>{project.heading}</h2>
+      <div class="strip">
+        {project.steps.map(([title, body], i) => (
+          <div>
+            <div class="stepno">0{i + 1}</div>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+  {detail && <Fragment set:html={guide} />}
+</section>
+<script>
+  const demos = import.meta.glob<(root: HTMLElement) => void>('../demos/*/index.js', {
+    import: 'default',
+  });
+  for (const chapter of document.querySelectorAll<HTMLElement>('[data-demo]')) {
+    const load = demos['../demos/' + chapter.dataset.demo + '/index.js'];
+    load().then((mount) => mount(chapter));
+  }
+</script>

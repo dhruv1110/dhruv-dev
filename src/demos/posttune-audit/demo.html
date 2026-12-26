@@ -1,0 +1,45 @@
+<div role="group" class="demo trace" aria-label="Sample chatbot comparison">
+  <div class="between topline">
+    <span>Support chat</span>
+    <span>Sample answers</span>
+  </div>
+  <div class="switcher" role="group" aria-label="Choose a customer question">
+    <button aria-pressed="true">Delivery</button>
+    <button aria-pressed="false">Returns</button>
+    <button aria-pressed="false">Shipping fee</button>
+  </div>
+  <div class="prompt"></div>
+  <div class="answers">
+    <div>
+      Before
+      <strong></strong>
+      <span class="likelihood"></span>
+    </div>
+    <svg aria-hidden="true" class="ico"><use href="#of-next" /></svg>
+    <div>
+      After shrinking
+      <strong></strong>
+      <span class="likelihood"></span>
+    </div>
+  </div>
+  <div class="analysis" aria-live="polite"></div>
+  <button class="reveal" type="button" aria-expanded="false" aria-controls="of-why">
+    See all predictions
+    <svg aria-hidden="true" class="ico"><use href="#of-next" /></svg>
+  </button>
+  <div id="of-why" hidden>
+    <p>
+      Follow each number from left to right. The percentages show how likely the bot was to pick it
+      next.
+    </p>
+    <div class="between labels">
+      <span>Before</span>
+      <span>After</span>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 380 128" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="tokens left"></div>
+      <div class="tokens right"></div>
+    </div>
+  </div>
+</div>

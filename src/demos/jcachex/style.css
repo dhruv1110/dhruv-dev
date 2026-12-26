@@ -1,0 +1,222 @@
+.unit {
+  font: 500 13px var(--mono);
+  color: #292820;
+  background: #dedbcb;
+  border: 2px solid #292820;
+  max-width: 485px;
+  justify-self: center;
+  border-radius: 18px;
+  align-self: center;
+  box-shadow:
+    inset 0 3px #fffdf4,
+    0 3px #bab7aa,
+    0 6px #9e9a8c,
+    0 7px 0 1.5px #292820,
+    0 12px 16px #32120023;
+  width: min(100%, 372px);
+  margin: 8px auto 26px;
+  padding: 17px 17px 23px;
+}
+.unit .screen {
+  background: repeating-linear-gradient(transparent 0 2px, #0001 2px 3px), #172d28;
+  color: #d7ffad;
+  border: 4px solid #2b2921;
+  box-shadow:
+    inset 0 6px 10px #0006,
+    0 2px 1px #fffc;
+  border-radius: 10px;
+  margin: 0 0 18px;
+  padding: 17px 16px 12px;
+}
+.screen .between {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b2c9a4;
+}
+.keys {
+  display: grid;
+}
+.keys button {
+  font: 700 14px var(--sans);
+  background: var(--cap);
+  border: 2px solid #282720;
+  box-shadow:
+    inset 0 2px #ffffffac,
+    0 5px color-mix(in srgb, var(--cap) 68%, #332a11),
+    0 7px 0 1px #282720;
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+.keys button:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px #282720;
+}
+.unit .keys {
+  gap: 9px;
+  padding-bottom: 0;
+  grid-template-columns: repeat(3, 1fr);
+}
+.unit .keys button {
+  min-height: 44px;
+  border-radius: 9px;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  padding: 2px;
+  font-size: 14px;
+  gap: 4px;
+}
+.cachebox {
+  background-color: light-dark(#f6e7cc, #3a2d20);
+  background-image: radial-gradient(light-dark(#ae77444d, #f4b27129) 0.85px, transparent 1px);
+  background-size: 11px 11px;
+}
+.cachebox .topline {
+  font-size: 12px;
+}
+.cachebox .reset {
+  font: 600 13px var(--sans);
+  min-height: 42px;
+  gap: 5px;
+}
+.cachebox .reset .ico {
+  width: 14px;
+}
+.unit .keys button:nth-child(1) {
+  --cap: #faf6e8;
+}
+.unit .keys button:nth-child(2) {
+  --cap: #a4deb7;
+}
+.unit .keys button:nth-child(3) {
+  --cap: #ffd379;
+}
+.unit .screen .between {
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: #dcf6d0;
+}
+.unit .screen b {
+  font-weight: 700;
+}
+.unit .screen .between span:last-child {
+  color: #ffcd87;
+}
+.unit .leds {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  margin: 10px 0 16px;
+}
+.leds i {
+  height: 25px;
+  background: #b7eea0;
+  border-radius: 2px;
+}
+.leds i.change {
+  background: repeating-linear-gradient(0deg, #ffc37e 0 4px, transparent 4px 6px);
+}
+.profile-display {
+  border-top: 1px dashed #a2d2b366;
+  padding: 13px 0 3px;
+  text-align: center;
+}
+.profile-display span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b9dabb;
+}
+.unit .profile-display strong {
+  display: block;
+  font: 600 clamp(21px, 3cqw, 31px)/1.3 var(--mono);
+  letter-spacing: 0.005em;
+  color: #d0faaa;
+}
+.unit .keys button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 1px 3px #171c1044,
+    0 1px #88836d,
+    0 3px 0 1px #282720;
+  transform: translateY(4px);
+}
+.unit .keys button[aria-pressed='true']:before {
+  content: '✓';
+  font-weight: 700;
+}
+.tune {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tune output {
+  color: var(--hue);
+  font-size: 13px;
+  font-weight: 700;
+}
+#of-mix {
+  accent-color: var(--hue);
+  width: 100%;
+  height: 35px;
+  cursor: ew-resize;
+  margin: 0;
+}
+.cachebox .interpret {
+  font-size: 14px;
+  line-height: 1.42;
+  min-height: 2.85em;
+  text-wrap: pretty;
+}
+.cachebox .topline > span {
+  font: 600 14px var(--sans);
+  letter-spacing: 0;
+}
+.cache .recipe label {
+  flex-wrap: wrap;
+}
+
+@container (max-width:880px) {
+  .unit {
+    padding: 12px 12px 18px;
+  }
+  .screen .between {
+    font-size: 9px;
+  }
+  .cachebox .topline {
+    font-size: 11px;
+  }
+}
+
+@container (max-width:410px) {
+  .unit .keys {
+    gap: 6px;
+  }
+  .cachebox .topline {
+    font-size: 10px;
+  }
+  .unit .screen {
+    padding: 13px 10px;
+  }
+  .unit .keys button {
+    font-size: 12px;
+    height: 46px;
+    gap: 2px;
+  }
+  .unit .leds {
+    gap: 2px;
+  }
+  .unit .screen .between {
+    font-size: 11px;
+  }
+  .cachebox .tune {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tune output {
+    font-size: 12px;
+  }
+}

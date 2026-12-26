@@ -1,0 +1,36 @@
+<aside class="guide" id="of-start-model">
+  <div class="guidecopy">
+    <h3>Compare two versions of your AI</h3>
+    <p>
+      Run the example in the setup guide. It saves a small file for each version of the model. Each
+      file, called a snapshot, records how likely the model was to pick each next piece of text.
+    </p>
+    <p class="limit">
+      The built-in test has 64 prompts. This short example uses made-up predictions instead. A
+      change tells you where to look. You still decide whether the answer is right.
+    </p>
+    <div class="refs">
+      <a
+        href="https://github.com/dhruv1110/posttune-audit#quickstart-examples"
+        target="_blank"
+        rel="noopener"
+      >
+        Make the sample files ↗
+      </a>
+    </div>
+    <small>Early alpha · Python 3.10–3.12 · MIT</small>
+  </div>
+  <div class="recipe">
+    <b>In a local copy of the project</b>
+    <pre>
+pip install -e .
+posttune-audit suite-info</pre>
+    <b>After running the Python example linked here</b>
+    <pre>
+posttune-audit diff .posttune/readme_demo/stage0_base .posttune/readme_demo/stage3_quant --json</pre>
+    <p>
+      In the sample report, top1_flip_rate is 0.25. The most likely next piece of text changed in 3
+      of 12 places.
+    </p>
+  </div>
+</aside>

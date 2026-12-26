@@ -1,0 +1,481 @@
+.chapter .guide {
+  scroll-margin-block: 18px;
+}
+.guide {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  align-items: start;
+  gap: 4cqw;
+  padding: clamp(18px, 3cqw, 32px);
+  margin-top: 26px;
+  background: color-mix(in srgb, var(--hue) 6%, var(--paper));
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.guide > * {
+  min-width: 0;
+}
+.guide h3 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  line-height: 1.19;
+  font-weight: 700;
+}
+.guide p {
+  margin: 12px 0;
+}
+.guide .limit,
+.recipe p {
+  font-size: 13px;
+  color: var(--sub);
+}
+.guide small {
+  color: var(--sub);
+  display: block;
+  font-size: 12px;
+  margin-top: 12px;
+}
+.refs {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.guide a {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hue);
+  min-height: 40px;
+  gap: 5px;
+}
+.guide a:hover {
+  text-decoration: underline;
+}
+.recipe label {
+  justify-content: space-between;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.guide pre {
+  font: 400 12px/1.65 var(--mono);
+  white-space: pre-wrap;
+  margin: 12px 0;
+  padding: 15px;
+  color: #e7f9e9;
+  background: #192420;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  letter-spacing: -0.02em;
+}
+.pagelead {
+  overflow: clip;
+  padding: 20px var(--edge) 0;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(105deg, var(--bg) 28%, color-mix(in srgb, var(--cap) 18%, var(--bg)));
+}
+.trail {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--sub);
+  justify-content: flex-start;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trail a {
+  font-weight: 650;
+  color: var(--ink);
+  min-height: 40px;
+}
+.trail a .ico {
+  transform: rotate(180deg);
+  width: 15px;
+}
+.trail a:hover {
+  color: var(--hue);
+}
+.pagehero {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  gap: 3cqw;
+  padding: clamp(23px, 3.4cqw, 40px) 0 clamp(30px, 4.7cqw, 55px);
+}
+.pagehero .leadcopy {
+  min-width: 0;
+}
+.pagehero .stage {
+  color: var(--hue);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font: 600 clamp(12px, 1.4cqw, 15px) var(--mono);
+  letter-spacing: -0.035em;
+}
+.pagehero h1 {
+  font-size: clamp(35px, 6.7cqw, 70px);
+  line-height: 1.08;
+  letter-spacing: -0.064em;
+  font-weight: 750;
+  margin: 11px 0 14px;
+}
+.pagehero p {
+  font-size: clamp(15px, 1.85cqw, 20px);
+  line-height: 1.45;
+  letter-spacing: -0.023em;
+  color: var(--sub);
+  max-width: 31em;
+  text-wrap: pretty;
+}
+.pagehero .actions {
+  margin-top: 22px;
+  gap: 18px;
+}
+.pagehero .start {
+  font-size: 14px;
+}
+.pagehero .start svg {
+  transform: rotate(90deg);
+}
+.keyposter {
+  display: grid;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--hue) 29%, transparent) 0.85px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+  background-position: center;
+}
+.keyposter svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.keyposter:after,
+.keyposter:before {
+  position: absolute;
+  font: 400 20px var(--mono);
+  color: var(--hue);
+  content: '+';
+  line-height: 1;
+}
+.keyposter:after {
+  top: 0;
+  right: 0;
+}
+.keyposter:before {
+  bottom: 0;
+  left: 0;
+}
+.detail .chapter {
+  border-bottom: 0;
+  padding-bottom: 36px;
+}
+.detail .chapter .copy .stack {
+  margin-top: 17px;
+  color: var(--hue);
+}
+.detail .chapter .byline {
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.detail .chapter .guide {
+  grid-column: 1/-1;
+  margin-top: 32px;
+  order: 7;
+  scroll-margin-top: 12px;
+  background: color-mix(in srgb, var(--cap) 13%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--hue) 16%, var(--line));
+}
+.detail .chapter .availability {
+  order: 4;
+}
+.detail .chapter .story {
+  order: 5;
+  grid-column: 1/-1;
+  padding-top: 29px;
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.story h2,
+.morepage h2 {
+  font-size: clamp(24px, 3.3cqw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  text-align: left;
+  font-weight: 700;
+  margin: 0 0 19px;
+}
+.story .strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.2cqw;
+}
+.story .stepno {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--hue);
+  font: 600 13px var(--mono);
+}
+.story .stepno:after {
+  content: '';
+  background: color-mix(in srgb, var(--hue) 25%, var(--paper));
+  height: 1px;
+  flex: 1;
+}
+.story h3 {
+  font-weight: 650;
+  font-size: clamp(16px, 1.9cqw, 20px);
+  letter-spacing: -0.04em;
+  margin: 10px 0 5px;
+}
+.story p,
+.faq p {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.56;
+  text-wrap: pretty;
+}
+.morepage {
+  padding: 0 var(--edge) 32px;
+}
+.morepage .faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.73fr) minmax(0, 1.27fr);
+  gap: 4cqw;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+}
+.faq details + details {
+  border-top: 1px solid var(--line);
+}
+.faq details:first-child {
+  margin-top: -13px;
+}
+.faq summary {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 650;
+  list-style: none;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary:after {
+  content: '+';
+  font: 500 19px var(--mono);
+  color: var(--hue);
+}
+.faq details[open] summary:after {
+  content: '−';
+}
+.faq p {
+  padding-bottom: 15px;
+}
+.faq p a {
+  display: inline;
+  color: var(--hue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.morepage .pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.pager a {
+  min-height: 48px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-size: 15px;
+}
+.pager a:hover {
+  color: var(--hue);
+}
+.pager .return svg {
+  transform: rotate(180deg);
+}
+.pager a.forward {
+  color: var(--hue);
+  letter-spacing: -0.02em;
+}
+.pager .forward small {
+  font-weight: 450;
+  font-size: 12px;
+  display: block;
+  color: var(--sub);
+}
+.shell .pagehero .actions a:not(.start) {
+  min-height: 44px;
+}
+
+@container (max-width:880px) {
+  .guide {
+    gap: 2.5cqw;
+  }
+}
+
+@container (max-width:850px) {
+  .shell header .projectlinks {
+    gap: 14px;
+  }
+  header .github .ico:last-child {
+    display: none;
+  }
+}
+
+@container (max-width:734px) {
+  .detail .chapter .copy .stack {
+    margin-top: -8px;
+  }
+  .detail .chapter .guide {
+    margin-top: 7px;
+  }
+  .detail .chapter .story {
+    margin-top: 7px;
+  }
+  .morepage .faq {
+    display: block;
+  }
+  .pagehero .actions .start {
+    font-size: 13px;
+  }
+}
+
+@container (max-width:715px) {
+  .chapter .guide {
+    order: 4;
+    display: block;
+    margin-top: 0;
+  }
+  .recipe {
+    margin-top: 16px;
+  }
+}
+
+@container (max-width:580px) {
+  .pagelead {
+    padding-top: 9px;
+  }
+  .pagehero {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    padding: 19px 0 27px;
+  }
+  .pagehero .keyposter {
+    position: absolute;
+    z-index: -1;
+    right: -6%;
+    top: 0;
+    width: 27%;
+    min-height: 0;
+    background-size: 9px 9px;
+  }
+  .pagehero h1 {
+    font-size: 9.1cqw;
+    margin: 12px 0 15px;
+  }
+  .pagehero .stage {
+    font-size: 11px;
+  }
+  .keyposter:after,
+  .keyposter:before {
+    display: none;
+  }
+  .story .strip {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .story .strip > div {
+    position: relative;
+    padding-left: 34px;
+  }
+  .story .stepno {
+    position: absolute;
+    top: 4px;
+    left: 0;
+  }
+  .story .stepno:after {
+    display: none;
+  }
+  .story h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+  .pager a {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .pager .forward .chip {
+    display: none;
+  }
+  .detail .chapter .availability {
+    margin-top: 7px;
+  }
+}
+
+@container (max-width:525px) {
+  .recipe pre {
+    font-size: 11px;
+  }
+}
+
+@container (max-width:440px) {
+  .shell .pagehero .actions {
+    column-gap: 16px;
+    row-gap: 0;
+  }
+  .pagehero .actions a:last-child {
+    display: none;
+  }
+  .shell .pagehero .actions .start {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .shell .pagehero .actions a:not(.start) {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .shell .pagehero .actions .ico {
+    width: 14px;
+  }
+}
+
+@container (max-width:435px) {
+  .pagehero .actions {
+    gap: 12px;
+  }
+  .pagehero .actions a {
+    font-size: 13px;
+  }
+  .pagehero .actions .start {
+    padding: 0 11px;
+  }
+  .pagehero .keyposter {
+    right: -5%;
+    top: 4px;
+  }
+  .pagehero h1 {
+    font-size: 8.55cqw;
+  }
+}

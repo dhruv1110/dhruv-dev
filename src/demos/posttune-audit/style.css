@@ -1,0 +1,155 @@
+.trace {
+  background: light-dark(#101d35, #14223c);
+  color: #edf7ff;
+  --muted: #c1d3e9;
+}
+.trace .topline {
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.trace .switcher {
+  align-self: stretch;
+}
+.trace .switcher button {
+  flex: 1;
+}
+.trace .prompt {
+  font-weight: 600;
+  font-size: clamp(16px, 1.8cqw, 19px);
+  margin: 16px 0;
+  letter-spacing: -0.025em;
+  margin-block: 21px;
+}
+.labels {
+  font: 500 11px var(--mono);
+  color: var(--muted);
+}
+.diagram {
+  height: 128px;
+  position: relative;
+  margin: 3px 0 12px;
+  background: radial-gradient(#7891be44 0.6px, transparent 1px) center/11px 11px;
+}
+.diagram svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.tokens {
+  height: 100%;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  position: absolute;
+  top: 0;
+  align-items: center;
+  font: 500 clamp(10px, 1.24cqw, 13px) var(--mono);
+}
+.tokens.right {
+  right: 0;
+  text-align: right;
+}
+.trace .analysis {
+  border-radius: 8px;
+  background: #ffffff0d;
+  line-height: 1.4;
+  color: #e4f0ff;
+  font-size: 14px;
+  min-height: 0;
+  padding: 12px 14px;
+}
+.answers {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 15px;
+}
+.answers div {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 500;
+  color: #cdddf1;
+  line-height: 1.45;
+  padding: 14px 10px;
+  border: 1px solid #90b3eb36;
+  background: #ffffff08;
+  border-radius: 11px;
+  padding-inline: 15px;
+}
+.answers strong {
+  display: block;
+  font: 600 clamp(19px, 2.55cqw, 28px) var(--sans);
+  letter-spacing: -0.03em;
+  color: #8fe8df;
+  margin-top: 6px;
+}
+.answers .shift strong {
+  color: #ffc289;
+}
+.trace .reveal {
+  margin: 10px 0 -6px;
+  min-height: 44px;
+  color: #bbcfff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.trace .reveal svg {
+  transform: rotate(90deg);
+}
+.trace .reveal[aria-expanded='true'] svg {
+  transform: rotate(-90deg);
+}
+.trace #of-why p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #ccdef9;
+  margin: 10px 0 15px;
+}
+.answers .likelihood {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #deecff;
+}
+
+@container (max-width:880px) {
+  .tokens {
+    font-size: 10px;
+  }
+}
+
+@container (max-width:715px) {
+  .trace .diagram {
+    height: 142px;
+  }
+  .trace .tokens {
+    font-size: clamp(11px, 2.35cqw, 14px);
+  }
+}
+
+@container (max-width:435px) {
+  .answers div {
+    padding-inline: 8px;
+  }
+  .answers .likelihood {
+    font-size: 12px;
+  }
+}
+
+@container (max-width:410px) {
+  .trace .tokens {
+    font-size: 10px;
+  }
+}
+
+@container (max-width:390px) {
+  .answers {
+    gap: 5px;
+  }
+  .answers div {
+    padding: 10px 7px;
+    font-size: 11px;
+  }
+}

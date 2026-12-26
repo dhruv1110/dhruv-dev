@@ -1,0 +1,40 @@
+<div role="group" class="demo experiment" aria-label="Compare experiment results">
+  <div class="between topline">
+    <label for="of-kind">Sample test</label>
+    <select id="of-kind">
+      <option selected>Spam filter</option>
+      <option>Kick a ball</option>
+    </select>
+  </div>
+  <div class="goalpicker switcher" role="group" aria-label="What matters most?">
+    <button aria-pressed="true">Fewest mistakes</button>
+    <button aria-pressed="false">Keep all real mail</button>
+  </div>
+  <div class="plot">
+    <svg viewBox="0 0 384 150" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="plotlabel"></div>
+    <div class="best"></div>
+  </div>
+  <div class="between control">
+    <label for="of-param">
+      <span>Inspect level</span>
+      <output for="of-param"></output>
+    </label>
+    <input type="range" id="of-param" min="0" max="4" step="1" value="2" />
+  </div>
+  <p class="verdict" aria-live="polite"></p>
+  <div class="audit-list"></div>
+  <div class="between runbuttons">
+    <button type="button" class="compare">Run all 5 tests</button>
+    <button type="button" class="history" aria-expanded="false" aria-controls="of-log">
+      Results
+    </button>
+  </div>
+  <div id="of-log" hidden>
+    <table>
+      <caption>Saved results</caption>
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>

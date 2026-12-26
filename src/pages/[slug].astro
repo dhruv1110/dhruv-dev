@@ -1,0 +1,98 @@
+---
+import Site from '../layouts/Site.astro';
+import Chapter from '../components/Chapter.astro';
+import Icon from '../components/Icon.astro';
+import { projects } from '../data/projects.js';
+import { keycap } from '../lib/keypad.js';
+import '../styles/projects.css';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length], reverse: i % 2 === 1 },
+  }));
+}
+const { project, next, reverse } = Astro.props;
+---
+
+<Site project={project}>
+  <div class:list={['pagelead', project.key]}>
+    <div class="trail">
+      <a href="/">
+        <Icon name="next" />
+        All projects
+      </a>{' '}
+      /{project.name}
+    </div>
+    <div class="pagehero">
+      <div class="leadcopy">
+        <div class="stage">
+          <Icon name={project.icon} />
+          {project.stage}
+        </div>
+        <h1>{project.name}</h1>
+        <p>{project.caption}</p>
+        <div class="actions">
+          <a href={'#of-' + project.key} class="start">
+            {project.try}
+            <Icon name="next" />
+          </a>
+          <a href={'#of-start-' + project.key}>
+            {project.start}
+            <Icon name="next" />
+          </a>
+          <a href={project.github} target="_blank" rel="noopener">
+            GitHub
+            <Icon name="out" />
+          </a>
+        </div>
+      </div>
+      <div class="keyposter" aria-hidden="true">
+        <svg viewBox="0 0 320 230">
+          <ellipse
+            cx="163"
+            cy="168"
+            rx="102"
+            ry="27"
+            fill="#172517"
+            opacity=".16"
+            style="filter:blur(14px)"
+          />
+          <g transform="translate(131 73) scale(2.28)" set:html={keycap(project)} />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="chapters">
+    <Chapter project={project} detail reverse={reverse} />
+  </div>
+  <div class:list={['morepage', project.key]}>
+    <div class="faq">
+      <h2>Common questions</h2>
+      <div>
+        {project.questions.map(([question, answer], i) => (
+          <details open={i === 0}>
+            <summary>{question}</summary>
+            <p set:html={answer} />
+          </details>
+        ))}
+      </div>
+    </div>
+    <nav class="pager" aria-label="Explore projects">
+      <a class="return" href="/">
+        <Icon name="next" />
+        All projects
+      </a>
+      <a class:list={['forward', next.key]} href={'/' + next.slug + '/'}>
+        <span class="chip">
+          <Icon name={next.icon} />
+        </span>
+        <span>
+          <small>Next project</small>
+          {next.name}
+        </span>
+        <Icon name="next" />
+      </a>
+    </nav>
+  </div>
+</Site>
