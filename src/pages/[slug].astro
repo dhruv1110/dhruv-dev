@@ -1,4 +1,6 @@
 ---
+import { adoption } from '../data/adoption.js';
+import { releases } from '../data/releases.js';
 import Site from '../layouts/Site.astro';
 import Chapter from '../components/Chapter.astro';
 import Icon from '../components/Icon.astro';
@@ -13,6 +15,19 @@ export function getStaticPaths() {
   }));
 }
 const { project, next, reverse } = Astro.props;
+const decision = adoption[project.key];
+const info = releases[project.key];
+const repo = project.github;
+const revision = repo + '/blob/' + info.revision + '/';
+const links = [
+  ['Setup', '#of-start-' + project.key],
+  ['Docs', revision + info.docs],
+  ...info.links,
+  ['Releases', '/releases'],
+  ['Changes', '/commits/' + info.revision + '/'],
+  ['CI runs', '/actions'],
+  ['Issues', '/issues'],
+];
 ---
 
 <Site project={project}>
@@ -32,6 +47,11 @@ const { project, next, reverse } = Astro.props;
         </div>
         <h1>{project.name}</h1>
         <p>{project.caption}</p>
+        <div class="release-info">
+          <a href={repo + '/tree/' + info.revision}>{info.version}</a>
+          <span>{info.runtime}</span>
+          <a href={revision + (info.licensePath || 'LICENSE')}>{info.license}</a>
+        </div>
         <div class="actions">
           <a href={'#of-' + project.key} class="start">
             {project.try}
@@ -41,9 +61,9 @@ const { project, next, reverse } = Astro.props;
             {project.start}
             <Icon name="next" />
           </a>
-          <a href={project.github} target="_blank" rel="noopener">
-            GitHub
-            <Icon name="out" />
+          <a href="#evidence">
+            {info.proof}
+            <Icon name="next" />
           </a>
         </div>
       </div>
@@ -63,11 +83,61 @@ const { project, next, reverse } = Astro.props;
       </div>
     </div>
   </div>
+  <div class:list={['fit', project.key]}>
+    <p>
+      <strong>Should I use it?</strong>
+      {decision.fit}
+    </p>
+    <nav aria-label="On this page">
+      <a href={'#of-' + project.key}>Demo</a>
+      <a href="#lab">{decision.lab}</a>
+      <a href="#evidence">{info.proof}</a>
+      <a href={'#of-start-' + project.key}>Setup</a>
+      <a href="#alternatives">Alternatives</a>
+      <a href="#verification">Verification</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
   <div class="chapters">
     <Chapter project={project} detail reverse={reverse} />
   </div>
   <div class:list={['morepage', project.key]}>
-    <div class="faq">
+    <section class="project-resources" id="alternatives">
+      <h2>Compare approaches</h2>
+      <div>
+        {decision.compare.map(([name, body, url]) => (
+          <>
+            <h3>{url ? <a href={url}>{name} ↗</a> : name}</h3>
+            <p>{body}</p>
+          </>
+        ))}
+      </div>
+    </section>
+    <section class="project-resources" id="verification">
+      <h2>Before you adopt</h2>
+      <div>
+        <h3>
+          Last checked · <time datetime="2026-12-26">26 Dec 2026</time>
+        </h3>
+        <p>{[info.version, info.runtime, 'Apple Silicon Mac'].join(' · ')}</p>
+        <p>
+          {decision.checked} <a href="#evidence">Inspect the evidence ↑</a>
+        </p>
+        <h3>When to use something else</h3>
+        <p>{info.skip}</p>
+        <h3>Upgrading</h3>
+        <p>{info.upgrade}</p>
+        <nav aria-label="Project resources">
+          {links.map(([label, path]) => (
+            <a href={path.startsWith('/') ? repo + path : path}>{label}</a>
+          ))}
+          {['cache', 'privacy'].includes(project.key) && (
+            <a href="/licenses/fflate.txt">ZIP library license</a>
+          )}
+        </nav>
+      </div>
+    </section>
+    <div class="faq" id="faq">
       <h2>Common questions</h2>
       <div>
         {project.questions.map(([question, answer], i) => (
@@ -96,3 +166,28 @@ const { project, next, reverse } = Astro.props;
     </nav>
   </div>
 </Site>
+
+<script>
+  // Read the current snippet on click because examples change with the demo.
+  for (const block of document.querySelectorAll<HTMLPreElement>('.guide pre, .evidence pre')) {
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy-code';
+    copy.textContent = 'Copy';
+    copy.setAttribute('aria-live', 'polite');
+    let reset: number;
+    copy.onclick = async () => {
+      window.clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(block.textContent.trim());
+        copy.textContent = 'Copied';
+      } catch {
+        const selection = window.getSelection();
+        selection?.selectAllChildren(block);
+        copy.textContent = 'Copy manually';
+      }
+      reset = window.setTimeout(() => (copy.textContent = 'Copy'), 2000);
+    };
+    block.before(copy);
+  }
+</script>

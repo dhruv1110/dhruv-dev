@@ -10,7 +10,8 @@ export function renderChart(svg, options) {
 function kicks(width, { runs, ranked, best, selected, expanded }) {
   function arc(index, color, weight, opacity) {
     const x = 12 + ((width - 26) * runs[index].score) / runs[best].score;
-    const peak = 120 * Math.sin((runs[index].setting * Math.PI) / 180) ** 2;
+    const peak =
+      120 * (runs[index].speed / 30) ** 2 * Math.sin((runs[index].setting * Math.PI) / 180) ** 2;
     return `<path d="M12 182 Q${(x + 12) / 2} ${182 - 2 * peak} ${x} 182" fill="none" stroke="${color}" stroke-width="${weight}" opacity="${opacity}"/>
 <circle cx="${x}" cy="182" r="${weight + 1}" fill="${color}"/>`;
   }

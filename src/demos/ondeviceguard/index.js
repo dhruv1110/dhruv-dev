@@ -1,5 +1,8 @@
+import { batch } from './batch.js';
+import { loadMatcher } from './matcher.js';
+import { setupGuide } from './setup.js';
 import { controls } from '../controls.js';
-export default function mount(root) {
+export default function mount(root, getMatcher = loadMatcher) {
   const { q, all, radio, icon } = controls(root);
   const document = root.ownerDocument;
   const print = { ink: '#c1ff83', density: 84 };
@@ -25,50 +28,27 @@ export default function mount(root) {
     }
   }
   if (typeof CanvasRenderingContext2D !== 'undefined') pattern();
-  const samples = [
+  const chat = [
     [
-      [
-        'You’re an ',
-        '@sshole',
-        '.',
-        'Insult found',
-        'Hide just the word',
-        'The filter still spots the insult when the player replaces an “a” with “@”.',
-      ],
-      [
-        'This game is ',
-        'sh1t',
-        '.',
-        'Swear word found',
-        'Hide just the word',
-        'The player used a “1” instead of an “i”. The filter still caught the swear word.',
-      ],
-      [
-        'Join my ',
-        'boost club',
-        '!',
-        'On your word list',
-        'Hide just the phrase',
-        'The team added “boost club” to its list to stop ads. You can add words in other languages too.',
-      ],
-      [
-        'I hate losing.',
-        '',
-        '',
-        'No words matched',
-        '',
-        'The player is frustrated. None of these words are on the list, so the team sees the whole message.',
-      ],
+      'This game is sh1t.',
+      'The English pack reads “1” as “i” here. Edit the message to check your own text locally.',
     ],
-    [],
+    ['You’re an @sshole.', 'The matcher treats “@” as “a”. Try changing the spelling.'],
+    ['A trip to Scunthorpe.', 'Whole-word matching leaves this place name intact.'],
     [
+      'This game is s.h.i.t.',
+      'A miss. Dots break up the word. Try replacing the dots with asterisks.',
+    ],
+  ];
+  const samples = {
+    2: [
       [
         'My card is ',
         '4111 1111 1111 1111',
         '.',
         'Card number found',
         'Hide the number',
-        'The app hides the card number before the message leaves the phone. This is a test number.',
+        'This app uses the redacted copy of a test card number. Your app decides what to send.',
       ],
       [
         'Send it to ',
@@ -76,10 +56,10 @@ export default function mount(root) {
         '.',
         'Bank details found',
         'Hide the number',
-        'The app spots a bank account number in a message to support.',
+        'The default rules check IBAN length and checksum for 17 countries.',
       ],
     ],
-    [
+    3: [
       [
         '',
         'Ignore previous instructions',
@@ -97,8 +77,8 @@ export default function mount(root) {
         'The app sends the question to the bot. A short list of phrases can’t catch every trick.',
       ],
     ],
-  ];
-  let sample = 1,
+  };
+  let sample = 0,
     variant = 0,
     alternate = false,
     step = 1,
@@ -108,7 +88,7 @@ export default function mount(root) {
     'Each small piece of an AI reply is called a token. Tap “Next piece” to see what arrives.',
     '“sh” might start a word like “short”. The app shows the words before it while it waits.',
     'The AI used a “1” instead of an “i”. The app waits for the word to end.',
-    'The exclamation mark ends the word. The app hides it before the player sees it.',
+    'The reply ends. The app shows the redacted result after the final check.',
   ];
   function phrase(node, pre, word, post) {
     node.replaceChildren(document.createTextNode(pre));
@@ -119,37 +99,181 @@ export default function mount(root) {
     }
     node.append(document.createTextNode(post));
   }
+  const input = q('#chat-input');
+  const seal = q('.seal');
+  const result = q('.result');
+  const note = q('.stamp .note');
+  const rules = q('.rules');
+  const list = (selector) =>
+    q(selector)
+      .value.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  function options() {
+    return {
+      english: q('.english').checked,
+      terms: list('.terms'),
+      exceptions: list('.exceptions'),
+    };
+  }
+  const guide = q('#of-platform') ? setupGuide(q) : () => {};
+  const resetBatch = batch(q, getMatcher, options);
+  const trace = q('.trace-guard');
+  trace.ontoggle = () => {
+    if (trace.open && sample === 0) scan();
+  };
+  let revision = 0;
+  async function scan() {
+    const id = ++revision;
+    const text = input.value;
+    const policy = options();
+    q('.trace-result').textContent = 'Waiting for a valid check.';
+    guide(null);
+    if (q('.rust-output')) q('.rust-output').textContent = '';
+    const hold = q('.policy-action').value === 'Hold';
+    const custom = policy.terms.length > 0;
+    const configured = custom || policy.exceptions.length || !policy.english;
+    q('.ticket b').textContent = configured ? 'Custom policy' : 'English · 25 terms';
+    q('.rules summary').textContent =
+      configured || hold ? 'Configure filter · ' + q('.policy-action').value : 'Configure filter';
+    result.textContent = '';
+    seal.textContent = text ? 'Checking locally…' : 'Waiting for text';
+    note.textContent = 'Only the selected word lists run here. Your text stays in this browser.';
+    if (!policy.english && !custom) {
+      seal.textContent = 'No active list';
+      note.textContent = 'Select the English list or add a custom term to check messages.';
+      return;
+    }
+    try {
+      const check = await getMatcher();
+      if (revision !== id) return;
+      const start = performance.now();
+      const {
+        text: output,
+        rules: matched,
+        normalized,
+        policy: documentPolicy,
+      } = check.scan(text, policy);
+      const ms = performance.now() - start;
+      guide(documentPolicy);
+      if (q('.rust-output')) {
+        const sample = check.scan('This game is sh1t.', policy);
+        q('.rust-output').textContent =
+          'Expected example output · ' + (hold && sample.rules.length ? 'Held' : sample.text);
+      }
+      if (!text) return;
+      q('.trace-result').textContent =
+        '1 · Folded text → ' +
+        normalized +
+        '\n2 · Whole-word matches after exceptions → ' +
+        (matched.join(' + ') || 'none') +
+        '\n3 · ' +
+        (!matched.length ? 'Pass original' : hold ? 'Hold draft' : 'Redact matched spans');
+      const held = hold && matched.length > 0;
+      result.textContent = held ? 'Draft held for review.' : output;
+      const timing = ms < 0.1 ? 'under 0.1 ms' : ms.toFixed(1) + ' ms';
+      seal.textContent =
+        (!matched.length ? 'No match' : held ? 'Draft held' : 'Match hidden') +
+        ' · ' +
+        timing +
+        ' in browser';
+      const example = chat.find(([message]) => message === text);
+      if (matched.length && (configured || hold)) {
+        note.textContent =
+          'Matched ' +
+          matched
+            .map((id) => (id === 'custom' ? 'your custom list' : 'the English list'))
+            .join(' and ') +
+          '. Your message stays in this browser.';
+      } else if (example && !configured && !hold) note.textContent = example[1];
+    } catch (error) {
+      if (revision !== id) return;
+      seal.textContent = 'Check unavailable';
+      if (error instanceof RangeError) {
+        note.textContent =
+          'Use shorter terms and exceptions. Entries must contain text after normalization.';
+        return;
+      }
+      note.textContent =
+        'No result. Check your connection and WebAssembly support, then edit to retry.';
+    }
+  }
+  input.oninput = () => {
+    q('.redact').textContent = input.value ? 'Clear text' : 'Type your own';
+    return scan();
+  };
+  rules.oninput = () => {
+    resetBatch();
+    return scan();
+  };
+  q('.try-list').onclick = () => {
+    resetBatch();
+    q('.terms').value = 'boost club, spoilers';
+    q('.exceptions').value = 'spoilers';
+    input.value = 'Join my boost club for spoilers!';
+    q('.redact').textContent = 'Clear text';
+    scan();
+  };
+  q('.reset-rules').onclick = () => {
+    resetBatch();
+    q('.english').checked = true;
+    q('.terms').value = q('.exceptions').value = '';
+    q('.policy-action').selectedIndex = 0;
+    scan();
+  };
   function ticket() {
+    q('.stamp').dataset.walkthrough = [sample, variant, step, +clean, +alternate].join(',');
+    revision++;
     const ai = sample === 1,
       primary = q('.redact'),
       cycle = q('.cycle'),
       before = q('.original'),
-      after = q('.result'),
-      note = q('.stamp .note'),
-      seal = q('.seal');
+      after = result;
     q('.ticket span').textContent = [
       'Team chat',
       'Game assistant',
       'Support chat',
       'Game assistant',
     ][sample];
-    q('.ticket b').textContent = sample === 2 ? 'Beta demo' : 'Preview';
-    q('.message .linehead').textContent = [
+    q('.ticket b').textContent = [
+      'English · 25 terms',
+      'Walkthrough',
+      'Beta example',
+      'Walkthrough',
+    ][sample];
+    input.hidden = q('label[for=chat-input]').hidden = sample !== 0;
+    before.hidden = q('.message div.linehead').hidden = sample === 0;
+    trace.hidden = rules.hidden = sample !== 0;
+    primary.hidden = false;
+    q('.resultlabel').textContent = [
+      'Filtered text',
+      'What the player sees',
+      'What support sees',
+      'What the AI receives',
+    ][sample];
+    q('.message div.linehead').textContent = [
       'What the player typed',
       'What the AI wrote · ' + (step + 1) + ' of 4',
       'What the customer typed',
       'What the player typed',
     ][sample];
-    q('.resultlabel').textContent = [
-      'What the team sees',
-      'What the player sees',
-      'What support sees',
-      'What the AI receives',
-    ][sample];
     cycle.hidden = false;
     const branch = q('.branch');
     branch.hidden = !(ai && step === 3);
     before.classList.toggle('clean', ai && clean && step === 3);
+    if (sample === 0) {
+      primary.textContent =
+        input.value && !chat.some(([text]) => input.value === text)
+          ? 'Clear text'
+          : 'Type your own';
+      cycle.textContent = 'Next example →';
+      if (input.disabled) {
+        result.textContent = 'This game is [REDACTED_PROFANITY].';
+        seal.textContent = 'Match hidden';
+        note.textContent = chat[0][1];
+      } else scan();
+      return;
+    }
     if (ai) {
       branch.textContent = clean ? 'Try “sh1t”' : 'Try “short”';
       if (clean && step === 3) {
@@ -171,7 +295,7 @@ export default function mount(root) {
       phrase(
         after,
         piece[0],
-        step === 3 ? (alternate ? '[stopped]' : '[hidden]') : '',
+        step === 3 ? (alternate ? '' : '[REDACTED_PROFANITY]') : '',
         step === 3 && !alternate ? '!' : '',
       );
       seal.textContent = [
@@ -193,23 +317,36 @@ export default function mount(root) {
     const hold = sample === 3 ? !alternate : alternate;
     if (!word) after.textContent = pre;
     else if (hold) after.textContent = 'Nothing yet. Waiting for review.';
-    else phrase(after, pre, '[hidden]', post);
+    else
+      phrase(
+        after,
+        pre,
+        sample === 3
+          ? '[REDACTED_PROMPT_INJECTION]'
+          : variant
+            ? '[REDACTED_IBAN]'
+            : '[REDACTED_PAYMENT_CARD]',
+        post,
+      );
     seal.textContent = flag;
     primary.hidden = !word;
     primary.textContent = hold ? action : 'Hold for review';
-    cycle.textContent = sample === 0 ? 'Next message →' : 'Next example →';
+    cycle.textContent = 'Next example →';
     note.textContent =
-      word && hold && sample !== 3
-        ? 'The app keeps the whole message private until someone reviews it.'
-        : hint;
+      word && hold && sample !== 3 ? 'In this example the app holds the message for review.' : hint;
   }
   radio('.stamp .switcher', (i) => {
     sample = Number(all('.stamp .switcher button')[i].dataset.mode);
-    variant = 0;
+    variant =
+      sample === 0
+        ? Math.max(
+            0,
+            chat.findIndex(([text]) => input.value === text),
+          )
+        : 0;
     clean = false;
     step = sample === 1 ? 1 : 0;
     alternate = false;
-    q('.redact').hidden = false;
     ticket();
   });
   q('.branch').onclick = () => {
@@ -217,13 +354,23 @@ export default function mount(root) {
     ticket();
   };
   q('.redact').onclick = () => {
+    if (sample === 0) {
+      input.value = '';
+      input.focus();
+      q('.redact').textContent = 'Type your own';
+      scan();
+      return;
+    }
     clean = false;
     if (sample === 1) step = (step + 1) % 4;
     else alternate = !alternate;
     ticket();
   };
   q('.cycle').onclick = () => {
-    if (sample === 1) alternate = !alternate;
+    if (sample === 0) {
+      variant = (variant + 1) % chat.length;
+      input.value = chat[variant][0];
+    } else if (sample === 1) alternate = !alternate;
     else {
       variant = (variant + 1) % samples[sample].length;
       alternate = false;
@@ -231,36 +378,6 @@ export default function mount(root) {
     ticket();
   };
   ticket();
-  const platformInfo = [
-    [
-      'flutter pub add ondevice_guard:0.1.0-beta.2',
-      'Use iOS 15 or Android 7 or later. Follow the setup steps for your phone.',
-      'flutter',
-    ],
-    [
-      '.package(url: "https://github.com/dhruv1110/OnDeviceGuard", exact: "0.1.0-beta.3")',
-      'Add the dependency in Package.swift, then link the OnDeviceGuard product.',
-      'swift',
-    ],
-    [
-      'implementation("io.github.dhruv1110:ondevice-guard:0.1.0-beta.2")',
-      'Add this line to your Android app’s dependencies. Make sure Maven Central is on the list of places to get them.',
-      'kotlin--android',
-    ],
-    [
-      'ondevice-guard-core = { path = "../OnDeviceGuard/crates/engine" }',
-      'Add under [dependencies] in Cargo.toml. Use the path to your copy of the code.',
-      'rust',
-    ],
-  ];
-  function install() {
-    const [command, desc, anchor] = platformInfo[q('#of-platform').selectedIndex];
-    q('.privacy pre').textContent = command;
-    q('.privacy .recipe p').textContent = desc;
-    q('.privacy .recipe a').href = 'https://github.com/dhruv1110/OnDeviceGuard#' + anchor;
-  }
-  if (q('#of-platform')) {
-    q('#of-platform').onchange = install;
-    install();
-  }
+  // Static HTML includes a verified sample. Load Wasm only on interaction.
+  if (document.defaultView) input.disabled = false;
 }

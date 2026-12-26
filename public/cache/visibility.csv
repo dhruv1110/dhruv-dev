@@ -1,0 +1,7 @@
+profile,stats,first,removed,immediate,after_150ms
+READ_HEAVY,false,Soup,Soup,null,null
+READ_HEAVY,true,Soup,Soup,null,null
+DEFAULT,false,Soup,Soup,null,null
+DEFAULT,true,Soup,Soup,null,null
+WRITE_HEAVY,false,Soup,Soup,null,Soup
+WRITE_HEAVY,true,Soup,Soup,Soup,null

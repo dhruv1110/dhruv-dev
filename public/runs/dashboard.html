@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RexF Experiment Dashboard</title>
+    <script src="./chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .chart-header {
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-select {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+            font-size: 0.85rem;
+        }
+
+        .chart-container {
+            padding: 1.5rem;
+            height: 400px;
+            position: relative;
+        }
+
+        .experiments-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+        }
+
+        .experiments-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .experiments-table th,
+        .experiments-table td {
+            padding: 1rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .experiments-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-running {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+    .charts-section, .stats-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+    .chart-card, .experiments-section {min-width:0;overflow:auto}
+    .chart-header,.chart-controls {flex-wrap:wrap}
+    @media(max-width:550px){.container,.chart-card,.experiments-section{padding:12px}}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧪 RexF Experiment Dashboard · Recorded runs</h1>
+    </div>
+
+    <div class="container">
+        <!-- Statistics Cards -->
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-experiments">-</div>
+                <div class="stat-label">Total Experiments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completed-experiments">-</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="success-rate">-</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avg-duration">-</div>
+                <div class="stat-label">Avg Duration (s)</div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">📊 Metrics Over Time</div>
+                    <div class="chart-controls">
+                        <select id="metric-select" class="chart-select" onchange="updateMetricsChart()">
+                            <option value="">Select metric...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="metrics-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">🎯 Parameter vs Metric</div>
+                    <div class="chart-controls">
+                        <select id="param-select" class="chart-select" onchange="updateParameterChart()">
+                            <option value="">Select parameter...</option>
+                        </select>
+                        <select id="metric-select-2" class="chart-select" onchange="updateParameterChart()">
+                            <option value="">Select metric...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="parameter-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Experiments Table -->
+        <div class="experiments-section">
+            <h2>Recent Experiments</h2>
+            <div id="experiments-content">
+                <div class="loading">Loading experiments...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chartData = {};
+        let metricsChart = null;
+        let parameterChart = null;
+
+        async function loadData() {
+            try {
+
+                chartData = {"stats": {"total_experiments": 5, "by_experiment": {"check": 5}, "by_status": {"completed": 5}, "unique_parameters": 1, "unique_metrics": 3, "performance": {"avg_duration": 0.0003134, "min_duration": 0.000251, "max_duration": 0.000387}, "database_size_bytes": 114688, "database_path": "experiments.db"}, "experiments": [{"run_id": "07227a41-ab8e-4fe8-b458-a2a054619d32", "experiment_name": "check", "status": "completed", "start_time": "2026-12-26T00:41:30.509696", "duration": 0.000289, "parameters": {"level": 5}, "metrics": {"correct": 6, "hidden": 6, "caught": 6}}, {"run_id": "693d645c-f038-4648-b38c-71b289a981a0", "experiment_name": "check", "status": "completed", "start_time": "2026-12-26T00:41:30.508303", "duration": 0.000288, "parameters": {"level": 4}, "metrics": {"correct": 9, "hidden": 3, "caught": 6}}, {"run_id": "426b4474-a967-4a1c-977b-79310f16f5ce", "experiment_name": "check", "status": "completed", "start_time": "2026-12-26T00:41:30.505637", "duration": 0.000251, "parameters": {"level": 3}, "metrics": {"correct": 10, "hidden": 1, "caught": 5}}, {"run_id": "1fc66d55-60b9-4097-99bc-168d8face040", "experiment_name": "check", "status": "completed", "start_time": "2026-12-26T00:41:30.503853", "duration": 0.000352, "parameters": {"level": 2}, "metrics": {"correct": 9, "hidden": 0, "caught": 3}}, {"run_id": "4d1dabff-f7c2-45f6-96b8-c0fc03bf6b1c", "experiment_name": "check", "status": "completed", "start_time": "2026-12-26T00:41:30.501609", "duration": 0.000387, "parameters": {"level": 1}, "metrics": {"correct": 8, "hidden": 0, "caught": 2}}], "metrics_over_time": [{"experiment": "check", "run_id": "07227a41", "time": "2026-12-26T00:41:30.509696", "metric_name": "correct", "metric_value": 6, "parameters": {"level": 5}}, {"experiment": "check", "run_id": "07227a41", "time": "2026-12-26T00:41:30.509696", "metric_name": "hidden", "metric_value": 6, "parameters": {"level": 5}}, {"experiment": "check", "run_id": "07227a41", "time": "2026-12-26T00:41:30.509696", "metric_name": "caught", "metric_value": 6, "parameters": {"level": 5}}, {"experiment": "check", "run_id": "693d645c", "time": "2026-12-26T00:41:30.508303", "metric_name": "correct", "metric_value": 9, "parameters": {"level": 4}}, {"experiment": "check", "run_id": "693d645c", "time": "2026-12-26T00:41:30.508303", "metric_name": "hidden", "metric_value": 3, "parameters": {"level": 4}}, {"experiment": "check", "run_id": "693d645c", "time": "2026-12-26T00:41:30.508303", "metric_name": "caught", "metric_value": 6, "parameters": {"level": 4}}, {"experiment": "check", "run_id": "426b4474", "time": "2026-12-26T00:41:30.505637", "metric_name": "correct", "metric_value": 10, "parameters": {"level": 3}}, {"experiment": "check", "run_id": "426b4474", "time": "2026-12-26T00:41:30.505637", "metric_name": "hidden", "metric_value": 1, "parameters": {"level": 3}}, {"experiment": "check", "run_id": "426b4474", "time": "2026-12-26T00:41:30.505637", "metric_name": "caught", "metric_value": 5, "parameters": {"level": 3}}, {"experiment": "check", "run_id": "1fc66d55", "time": "2026-12-26T00:41:30.503853", "metric_name": "correct", "metric_value": 9, "parameters": {"level": 2}}, {"experiment": "check", "run_id": "1fc66d55", "time": "2026-12-26T00:41:30.503853", "metric_name": "hidden", "metric_value": 0, "parameters": {"level": 2}}, {"experiment": "check", "run_id": "1fc66d55", "time": "2026-12-26T00:41:30.503853", "metric_name": "caught", "metric_value": 3, "parameters": {"level": 2}}, {"experiment": "check", "run_id": "4d1dabff", "time": "2026-12-26T00:41:30.501609", "metric_name": "correct", "metric_value": 8, "parameters": {"level": 1}}, {"experiment": "check", "run_id": "4d1dabff", "time": "2026-12-26T00:41:30.501609", "metric_name": "hidden", "metric_value": 0, "parameters": {"level": 1}}, {"experiment": "check", "run_id": "4d1dabff", "time": "2026-12-26T00:41:30.501609", "metric_name": "caught", "metric_value": 2, "parameters": {"level": 1}}], "parameter_space": [{"experiment": "check", "run_id": "07227a41", "param_name": "level", "param_value": 5, "metric_name": "correct", "metric_value": 6}, {"experiment": "check", "run_id": "07227a41", "param_name": "level", "param_value": 5, "metric_name": "hidden", "metric_value": 6}, {"experiment": "check", "run_id": "07227a41", "param_name": "level", "param_value": 5, "metric_name": "caught", "metric_value": 6}, {"experiment": "check", "run_id": "693d645c", "param_name": "level", "param_value": 4, "metric_name": "correct", "metric_value": 9}, {"experiment": "check", "run_id": "693d645c", "param_name": "level", "param_value": 4, "metric_name": "hidden", "metric_value": 3}, {"experiment": "check", "run_id": "693d645c", "param_name": "level", "param_value": 4, "metric_name": "caught", "metric_value": 6}, {"experiment": "check", "run_id": "426b4474", "param_name": "level", "param_value": 3, "metric_name": "correct", "metric_value": 10}, {"experiment": "check", "run_id": "426b4474", "param_name": "level", "param_value": 3, "metric_name": "hidden", "metric_value": 1}, {"experiment": "check", "run_id": "426b4474", "param_name": "level", "param_value": 3, "metric_name": "caught", "metric_value": 5}, {"experiment": "check", "run_id": "1fc66d55", "param_name": "level", "param_value": 2, "metric_name": "correct", "metric_value": 9}, {"experiment": "check", "run_id": "1fc66d55", "param_name": "level", "param_value": 2, "metric_name": "hidden", "metric_value": 0}, {"experiment": "check", "run_id": "1fc66d55", "param_name": "level", "param_value": 2, "metric_name": "caught", "metric_value": 3}, {"experiment": "check", "run_id": "4d1dabff", "param_name": "level", "param_value": 1, "metric_name": "correct", "metric_value": 8}, {"experiment": "check", "run_id": "4d1dabff", "param_name": "level", "param_value": 1, "metric_name": "hidden", "metric_value": 0}, {"experiment": "check", "run_id": "4d1dabff", "param_name": "level", "param_value": 1, "metric_name": "caught", "metric_value": 2}], "available_metrics": ["caught", "hidden", "correct"], "available_parameters": ["level"]};
+                updateStatsDisplay(chartData.stats);
+                updateExperimentsDisplay(chartData.experiments);
+                // Populate dropdowns
+                populateDropdowns();
+
+                // Auto-select first options
+                if (chartData.available_metrics.length > 0) {
+                    document.getElementById('metric-select').value = chartData.available_metrics[0];
+                    document.getElementById('metric-select-2').value = chartData.available_metrics[0];
+                    updateMetricsChart();
+                }
+
+                if (chartData.available_parameters.length > 0) {
+                    document.getElementById('param-select').value = chartData.available_parameters[0];
+                    updateParameterChart();
+                }
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        function updateStatsDisplay(stats) {
+            document.getElementById('total-experiments').textContent = stats.total_experiments || 0;
+
+            const byStatus = stats.by_status || {};
+            const completed = byStatus.completed || 0;
+            const total = stats.total_experiments || 0;
+
+            document.getElementById('completed-experiments').textContent = completed;
+
+            const successRate = total > 0 ? ((completed / total) * 100).toFixed(1) : 0;
+            document.getElementById('success-rate').textContent = successRate + '%';
+
+            document.getElementById('avg-duration').textContent = '' + stats.performance.avg_duration.toFixed(6);
+        }
+
+        function updateExperimentsDisplay(experiments) {
+            const container = document.getElementById('experiments-content');
+
+            if (experiments.length === 0) {
+                container.innerHTML = '<div class="loading">No experiments found</div>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.className = 'experiments-table';
+
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Duration</th>
+                        <th>Key Metrics</th>
+                        <th>Start Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${experiments.slice(0, 10).map(exp => `
+                        <tr>
+                            <td>${exp.experiment_name}</td>
+                            <td>
+                                <span class="status-badge status-${exp.status}">
+                                    ${exp.status}
+                                </span>
+                            </td>
+                            <td>${(exp.duration || 0).toFixed(2)}s</td>
+                            <td>${Object.keys(exp.metrics || {}).slice(0, 2).join(', ')}</td>
+                            <td>${new Date(exp.start_time).toLocaleString()}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+
+            container.innerHTML = '';
+            container.appendChild(table);
+        }
+
+        function populateDropdowns() {
+            // Metrics dropdowns
+            const metricSelect = document.getElementById('metric-select');
+            const metricSelect2 = document.getElementById('metric-select-2');
+
+            const metricOptions = chartData.available_metrics.map(metric =>
+                `<option value="${metric}">${metric}</option>`
+            ).join('');
+
+            metricSelect.innerHTML = '<option value="">Select metric...</option>' + metricOptions;
+            metricSelect2.innerHTML = '<option value="">Select metric...</option>' + metricOptions;
+
+            // Parameters dropdown
+            const paramSelect = document.getElementById('param-select');
+            const paramOptions = chartData.available_parameters.map(param =>
+                `<option value="${param}">${param}</option>`
+            ).join('');
+
+            paramSelect.innerHTML = '<option value="">Select parameter...</option>' + paramOptions;
+        }
+
+        function updateMetricsChart() {
+            const selectedMetric = document.getElementById('metric-select').value;
+
+            if (!selectedMetric || !chartData.metrics_over_time) {
+                console.log('No metric selected or no data available');
+                return;
+            }
+
+            console.log('Updating metrics chart for:', selectedMetric);
+
+            const ctx = document.getElementById('metrics-chart').getContext('2d');
+
+            if (metricsChart) {
+                metricsChart.destroy();
+            }
+
+            // Filter data for selected metric
+            const data = chartData.metrics_over_time
+                .filter(item => item.metric_name === selectedMetric)
+                .map((item, index) => ({
+                    x: index,
+                    y: item.metric_value,
+                    label: item.experiment + ' (' + item.run_id + ')'
+                }));
+
+            metricsChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: selectedMetric,
+                        data: data,
+                        backgroundColor: '#667eea',
+                        borderColor: '#667eea',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: selectedMetric + ' Over Time'
+                        },
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const point = context.parsed || context.raw;
+                                    return context.dataset.label + ': ' + point.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: {
+                                display: true,
+                                text: 'Experiment Index'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: selectedMetric
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateParameterChart() {
+            const selectedParam = document.getElementById('param-select').value;
+            const selectedMetric = document.getElementById('metric-select-2').value;
+
+            if (!selectedParam || !selectedMetric || !chartData.parameter_space) {
+                console.log('Missing parameter or metric selection, or no data available');
+                return;
+            }
+
+            console.log('Updating parameter chart for:', selectedParam, 'vs', selectedMetric);
+
+            const ctx = document.getElementById('parameter-chart').getContext('2d');
+
+            if (parameterChart) {
+                parameterChart.destroy();
+            }
+
+            // Filter data for selected parameter and metric
+            const data = chartData.parameter_space
+                .filter(item => item.param_name === selectedParam && item.metric_name === selectedMetric)
+                .map(item => ({
+                    x: item.param_value,
+                    y: item.metric_value,
+                    label: item.experiment + ' (' + item.run_id + ')'
+                }));
+
+            parameterChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: `${selectedMetric} vs ${selectedParam}`,
+                        data: data,
+                        backgroundColor: '#f093fb',
+                        borderColor: '#f093fb',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: selectedMetric + ' vs ' + selectedParam
+                        },
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const point = context.parsed || context.raw;
+                                    return context.dataset.label + ': (' + point.x + ', ' + point.y + ')';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: selectedParam
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: selectedMetric
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+
+            // Auto-refresh every 30 seconds
+
+        });
+    </script>
+<footer style="padding:1rem">Recorded from RexF addd644 · <a href="./licenses.txt">Licenses</a></footer></body>
+</html>

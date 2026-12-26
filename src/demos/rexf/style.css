@@ -209,3 +209,42 @@
     font-size: 12px;
   }
 }
+.experiment .kick-controls {
+  margin-top: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kick-controls label {
+  font-size: 12px;
+  font-weight: 600;
+}
+.experiment .control {
+  flex-wrap: wrap;
+}
+.angle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.angle-grid p {
+  grid-column: 1/-1;
+}
+.angle-grid input {
+  display: block;
+  cursor: text;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 6px;
+}
+.angle-grid label {
+  min-width: 0;
+}

@@ -1,8 +1,8 @@
-<div role="group" class="demo stamp" aria-label="OnDeviceGuard moderation simulation">
+<div role="group" class="demo stamp" aria-label="OnDeviceGuard text checks">
   <canvas width="1120" height="800" class="mesh" aria-hidden="true"></canvas>
   <div class="switcher" role="group" aria-label="Try a different message">
-    <button aria-pressed="true" data-mode="1">AI reply</button>
-    <button aria-pressed="false" data-mode="0">Chat</button>
+    <button aria-pressed="true" data-mode="0">Chat</button>
+    <button aria-pressed="false" data-mode="1">AI reply</button>
     <button aria-pressed="false" data-mode="2">Card details</button>
     <button aria-pressed="false" data-mode="3">AI rules</button>
   </div>
@@ -12,11 +12,22 @@
         <span>AI reply</span>
         <b>Demo</b>
       </div>
-      <div class="message" aria-live="polite">
+      <div class="message">
+        <label class="linehead" for="chat-input">Edit your message</label>
+        <textarea
+          id="chat-input"
+          maxlength="240"
+          rows="2"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          disabled
+        >
+This game is sh1t.</textarea>
         <div class="linehead">What the player typed</div>
         <p class="original"></p>
         <div class="linehead resultlabel">What the team sees</div>
-        <p class="result"></p>
+        <p class="result" aria-live="polite"></p>
       </div>
       <div class="guardrow">
         <svg aria-hidden="true" class="ico"><use href="#of-shield" /></svg>
@@ -25,6 +36,55 @@
       </div>
     </div>
   </div>
+  <details class="rules">
+    <summary>Configure filter</summary>
+    <div class="between">
+      <label>
+        <input class="english" type="checkbox" checked />
+        English list
+      </label>
+      <label>
+        Action
+        <select class="policy-action">
+          <option>Redact</option>
+          <option>Hold</option>
+        </select>
+      </label>
+    </div>
+    <label>
+      Custom words or phrases
+      <input
+        class="terms"
+        placeholder="boost club, spoilers"
+        maxlength="180"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </label>
+    <label>
+      Exceptions for both lists
+      <input
+        class="exceptions"
+        placeholder="spoilers"
+        maxlength="180"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </label>
+    <p>
+      Separate entries with commas. Exceptions apply to whole, normalized matches. Hold hides the
+      entire draft in this demo. Opening the project in this tab transfers the draft and rules
+      through temporary session storage. Shared links omit both.
+    </p>
+    <div class="between">
+      <button type="button" class="try-list">Try custom list</button>
+      <button type="button" class="reset-rules">Reset filter</button>
+    </div>
+  </details>
+  <details class="rules trace-guard">
+    <summary>How this match works</summary>
+    <p class="trace-result">Edit the draft to inspect the normalized text and matching rules.</p>
+  </details>
   <div class="decisions">
     <button class="primary redact" type="button"></button>
     <button class="cycle" type="button"></button>

@@ -1,4 +1,5 @@
 ---
+import Evidence from './Evidence.astro';
 import Icon from './Icon.astro';
 import { renderDemo } from '../demos/render.js';
 const { project, detail = false, reverse = false } = Astro.props;
@@ -23,6 +24,14 @@ const heading = 'of-' + project.key + '-title';
       <p class={project.key === 'privacy' ? 'buildnote' : 'pitch'}>{project.note}</p>
     )}
     <div class="stack">{project.stack}</div>
+    {detail && (
+      <div class="share">
+        <button type="button" class="share-settings">
+          {project.key === 'privacy' ? 'Copy platform link' : 'Copy link with settings'}
+        </button>
+        <span role="status"></span>
+      </div>
+    )}
     {!detail && (
       <div class="actions">
         <a class="start" href={'/' + project.slug + '/'}>
@@ -40,6 +49,7 @@ const heading = 'of-' + project.key + '-title';
     )}
   </div>
   <Fragment set:html={demo} />
+  {detail && <Evidence project={project} />}
   {detail && project.availability && (
     <div class="availability">
       {project.availability.map(([title, body]) => (
@@ -67,11 +77,15 @@ const heading = 'of-' + project.key + '-title';
   {detail && <Fragment set:html={guide} />}
 </section>
 <script>
+  import { connect } from '../demos/navigation.js';
   const demos = import.meta.glob<(root: HTMLElement) => void>('../demos/*/index.js', {
     import: 'default',
   });
   for (const chapter of document.querySelectorAll<HTMLElement>('[data-demo]')) {
     const load = demos['../demos/' + chapter.dataset.demo + '/index.js'];
-    load().then((mount) => mount(chapter));
+    load().then((mount) => {
+      mount(chapter);
+      connect(chapter);
+    });
   }
 </script>

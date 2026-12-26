@@ -1,3 +1,5 @@
+import { auditLab } from './lab.js';
+import { save } from '../download.js';
 import { controls } from '../controls.js';
 export default function mount(root) {
   const { q, all, radio, icon } = controls(root);
@@ -63,9 +65,35 @@ export default function mount(root) {
     }
     q('.diagram svg').innerHTML = streams;
     q('.analysis').textContent = note;
+    if (q('.case-title')) {
+      const flipped = picks[0] !== picks[1];
+      const moved = start.reduce((sum, n, j) => sum + Math.abs(n - end[j]), 0) / 2;
+      q('.case-title').textContent = 'Python · ' + all('.switcher button')[i].textContent;
+      q('.recipe pre').textContent = `import numpy as np
+from posttune_audit import (
+    compare_snapshots, pack_adaptive_top_k
+)
+
+# Token order: ${names.join(', ')}
+def snapshot(percent):
+    logits = np.log([percent])
+    return pack_adaptive_top_k([logits])
+
+before = snapshot([${start.join(', ')}])
+after = snapshot([${end.join(', ')}])
+diff = compare_snapshots(before, after)
+print(f"Flip rate {diff.top1_flip_rate:.0%}")
+print(f"TVD {diff.tvd_lower_mean:.0%}")`;
+      q('.case-result').textContent =
+        `Expected output · Flip rate ${flipped ? 100 : 0}% · TVD ${moved}%. ${flipped ? 'The top token changed.' : 'The top token stayed the same.'} All three choices are stored here, so the lower and upper bounds agree.`;
+    }
   }
   radio('.trace .switcher', predictions);
   predictions(0);
+  auditLab(q);
+  if (q('.download-code'))
+    q('.download-code').onclick = () => save('shop.py', q('.recipe pre').textContent);
+
   q('.reveal').onclick = () => {
     const panel = q('#of-why');
     panel.hidden = !panel.hidden;

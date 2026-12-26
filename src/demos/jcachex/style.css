@@ -220,3 +220,23 @@
     font-size: 12px;
   }
 }
+.cachebox .implementation {
+  font: 500 11px/1.5 var(--mono);
+  margin: 10px 0 4px;
+  overflow-wrap: anywhere;
+}
+.cachebox .consistency {
+  display: flex;
+  gap: 8px;
+  margin: 9px 0;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cachebox .consistency input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  cursor: pointer;
+  accent-color: var(--hue);
+}

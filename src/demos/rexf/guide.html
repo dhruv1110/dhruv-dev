@@ -1,48 +1,53 @@
 <aside class="guide" id="of-start-runs">
   <div class="guidecopy">
-    <h3>Try every setting in one go</h3>
+    <h3>Run the experiment locally</h3>
     <p>
-      Install RexF with
-      <code>pip install rexf</code>
-      . Add
-      <code>@experiment</code>
-      above your Python function. Give
-      <code>run.auto_explore</code>
-      the settings to try. RexF keeps each result in a local file called
+      Use a fresh Python 3.12 environment and the source checkout. The published 0.1.0 wheel omits a
+      required module.
+    </p>
+    <pre>
+git clone https://github.com/dhruv1110/rexf.git
+cd rexf
+git checkout addd64493adf448ff0aa32141d9e189702d64213
+python -m pip install -r requirements.txt</pre>
+    <p>
+      Save the example as
+      <code>trial.py</code>
+      in the repository root. Run
+      <code>python trial.py</code>
+      to save results in
       <code>experiments.db</code>
-      .
+      in that directory.
     </p>
     <p class="limit" id="of-pyhint"></p>
     <p class="limit">
-      Open
-      <code>run.dashboard()</code>
-      to browse the results on your computer. This page shows a sample comparison. It doesn’t run
-      Python or save a database.
+      To search the saved runs again, run only the import and the lines under “Query saved runs”.
+      The browser shows a simulation and never runs Python.
     </p>
     <div class="refs">
-      <a href="https://dhruv1110.github.io/rexf/" target="_blank" rel="noopener">
-        Start with RexF ↗
-      </a>
       <a
-        href="https://rexf.readthedocs.io/en/latest/advanced_features.html"
+        href="https://github.com/dhruv1110/rexf/blob/addd64493adf448ff0aa32141d9e189702d64213/rexf/intelligence/exploration.py#L130"
         target="_blank"
         rel="noopener"
       >
-        Test more settings ↗
+        Grid sampling code ↗
       </a>
       <a
-        href="https://rexf.readthedocs.io/en/latest/web_dashboard.html"
+        href="https://github.com/dhruv1110/rexf/blob/addd64493adf448ff0aa32141d9e189702d64213/rexf/run.py#L55"
         target="_blank"
         rel="noopener"
       >
-        Browse results ↗
+        Run and query code ↗
       </a>
+      <a href="#evidence">Recorded runs and dashboard ↑</a>
     </div>
     <small>Python · MIT</small>
   </div>
   <div class="recipe">
-    <b>Python example</b>
+    <b>trial.py</b>
     <pre></pre>
+    <button class="download-code">Download trial.py ↓</button>
+    <button class="sweep-report download-code">Simulated results ↓</button>
     <p></p>
   </div>
 </aside>

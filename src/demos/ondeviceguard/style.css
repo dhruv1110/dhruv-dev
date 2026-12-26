@@ -308,3 +308,97 @@
     flex: 1.35;
   }
 }
+
+.chatcard,
+.chatcard .message > * {
+  min-width: 0;
+}
+.chatcard .message {
+  grid-template-columns: minmax(0, 1fr);
+}
+.chatcard textarea {
+  background: light-dark(#ecefe9, #32473e);
+  border: 1px solid light-dark(#9eafa6, #608372);
+  color: inherit;
+  font: 500 16px/1.35 var(--sans);
+  padding: 9px 12px;
+  border-radius: 14px 14px 3px 14px;
+  resize: vertical;
+  width: 100%;
+}
+.chatcard textarea:focus {
+  outline: 2px solid var(--hue);
+  outline-offset: 2px;
+}
+.chatcard .message .result {
+  white-space: pre-wrap;
+  max-height: 9em;
+  overflow: auto;
+  max-width: 100%;
+}
+.chatcard .message .result:empty {
+  display: none;
+}
+
+.availability p {
+  overflow-wrap: anywhere;
+}
+
+.stamp .rules {
+  margin: -7px auto 14px;
+  width: min(100%, 350px);
+  background: #062f27f5;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rules summary {
+  padding: 10px 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.rules .between {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rules label {
+  font-weight: 550;
+}
+.rules input {
+  accent-color: var(--lime);
+}
+.rules label:has(input:not([type])) {
+  display: block;
+  margin: 10px 0;
+}
+.rules input:not([type]) {
+  margin-top: 4px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #63877a;
+  border-radius: 7px;
+  padding: 7px;
+  font: 400 16px var(--sans);
+  background: #163f34;
+  color: white;
+}
+.rules input::placeholder {
+  color: #b8d4c7;
+}
+.rules button {
+  color: var(--lime);
+  min-height: 42px;
+  font-weight: 650;
+}
+.rules p {
+  color: #d2eede;
+  font-size: 12px;
+}
+.stamp .trace-guard {
+  margin-top: 4px;
+}
+.trace-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

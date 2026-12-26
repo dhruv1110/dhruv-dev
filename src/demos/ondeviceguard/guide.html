@@ -1,31 +1,52 @@
 <aside class="guide" id="of-start-privacy">
   <div class="guidecopy">
-    <h3>Choose the right version</h3>
+    <h3>Build the profanity filter</h3>
     <p>
-      Use the beta for private details. To filter chat and AI replies, build the development version
-      from the source code. Choose which words to check.
+      Start with the Rust tests. Use Git and Rustup on a machine set up to compile Rust. The
+      checkout pins Rust 1.100.1. A passing run reports five tests, including obfuscated words and
+      split replies.
     </p>
+    <pre>
+git clone https://github.com/dhruv1110/OnDeviceGuard.git
+cd OnDeviceGuard
+git checkout cfd4aef5cbbe9eeb360e53a9937b64b261d4880b
+cargo test --locked -p ondevice-guard-core --test lexicon</pre>
     <p class="limit">
-      Word lists can miss insults or flag harmless quotes. In the development version you can
-      connect your own AI model on the phone. It checks complete messages only.
+      For mobile, follow the native build guide on macOS with Xcode, Python 3.11+, Java 21 and the
+      Android SDK. Build the bindings and binaries together. The released 0.1.0 betas lack this
+      pack. Android supports arm64-v8a and x86_64.
     </p>
     <div class="refs">
-      <a href="https://dhruv1110.github.io/OnDeviceGuard/" target="_blank" rel="noopener">
-        Setup guide ↗
-      </a>
       <a
-        href="https://github.com/dhruv1110/OnDeviceGuard/blob/main/docs/COVERAGE.md"
+        href="https://github.com/dhruv1110/OnDeviceGuard/blob/cfd4aef5cbbe9eeb360e53a9937b64b261d4880b/CONTRIBUTING.md#producer-build-and-verify"
         target="_blank"
         rel="noopener"
       >
-        What it checks ↗
+        Native build guide ↗
+      </a>
+      <a
+        href="https://github.com/dhruv1110/OnDeviceGuard/blob/cfd4aef5cbbe9eeb360e53a9937b64b261d4880b/crates/engine/tests/lexicon.rs"
+        target="_blank"
+        rel="noopener"
+      >
+        Tests and custom lists ↗
+      </a>
+      <a
+        href="https://github.com/dhruv1110/OnDeviceGuard/blob/cfd4aef5cbbe9eeb360e53a9937b64b261d4880b/README.md#adopt-the-sdk"
+        target="_blank"
+        rel="noopener"
+      >
+        Privacy beta setup ↗
       </a>
     </div>
-    <small>Beta · MIT or Apache 2.0</small>
+    <small>
+      Source cfd4aef · MIT or Apache 2.0 ·
+      <a href="/guard/notices.txt">Browser demo licenses</a>
+    </small>
   </div>
   <div class="recipe">
     <label>
-      Platform
+      Check before sending
       <select id="of-platform">
         <option>Flutter</option>
         <option>Swift</option>
@@ -33,10 +54,17 @@
         <option>Rust</option>
       </select>
     </label>
+    <p class="integration"></p>
     <pre></pre>
-    <p></p>
-    <a target="_blank" rel="noopener" href="https://github.com/dhruv1110/OnDeviceGuard#flutter">
-      Full setup ↗
-    </a>
+    <p class="expected"></p>
+    <button class="download-code">Download snippet + Rust example ↓</button>
+    <button class="export-policy">Policy JSON ↓</button>
+    <p>
+      Use an open engine. The JSON contains the detection rules. The application chooses Hold or
+      Redact. Copy chat_check.rs into crates/engine/examples in the pinned checkout.
+    </p>
+    <pre>cargo run --locked -p ondevice-guard-core --example chat_check</pre>
+    <p class="rust-output">Default example output · This game is [REDACTED_PROFANITY].</p>
+    <a target="_blank" rel="noopener" class="platform-guide"></a>
   </div>
 </aside>

@@ -1,0 +1,384 @@
+---
+import { readFileSync } from 'node:fs';
+import Lab from './Lab.astro';
+import audits from '../data/audit.json';
+import { releases } from '../data/releases.js';
+const { project } = Astro.props;
+const key = project.key;
+const source = project.github + '/blob/' + releases[key].revision + '/';
+const runs =
+  key === 'runs' ? JSON.parse(readFileSync('public/runs/history.json', 'utf8')).reverse() : [];
+const csv =
+  key === 'cache'
+    ? readFileSync('public/cache/results.csv', 'utf8')
+        .trim()
+        .split('\n')
+        .slice(1)
+        .map((line) => line.split(','))
+    : [];
+const groups = Object.values(Object.groupBy(csv, (row) => row[2] + row[0]));
+const replay = groups.map((rows) => {
+  const values = (i: number) => rows.map((r) => Number(r[i])).sort((a, b) => a - b);
+  const median = (i: number) => values(i)[Math.floor(rows.length / 2)];
+  return {
+    library: rows[0][0],
+    reads: Number(rows[0][2]),
+    rate: median(4).toFixed(2),
+    p99: median(5),
+    allocation: median(6).toFixed(2),
+    stale: values(8).reduce((a, b) => a + b, 0),
+  };
+});
+const queries = ['hidden == 0', 'hidden <= 1', 'caught >= 5'];
+const recorded = (condition: string) => `from rexf import run
+for result in run.find("${condition}"):
+    print(result.parameters, result.metrics)
+print(run.failed())`;
+---
+
+<section class="evidence" id="evidence" aria-labelledby="evidence-title">
+  {key === 'privacy' && (
+    <>
+      <h2 id="evidence-title">What the English pack catches</h2>
+      <p>
+        Try these nine inputs with the default filter. They exercise specific rules and limits.
+        They’re too small a sample to estimate accuracy in your chat.
+      </p>
+      <div class="measurements">
+        <table>
+          <thead>
+            <tr>
+              <th>Example</th>
+              <th>Input</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Disguised terms</th>
+              <td>sh1t · @sshole · f*u*c*k · ＦＵＣＫ</td>
+              <td>4 matched</td>
+            </tr>
+            <tr>
+              <th>Missed spellings</th>
+              <td>s.h.i.t · fuuuuuck</td>
+              <td>2 passed</td>
+            </tr>
+            <tr>
+              <th>Word boundaries</th>
+              <td>Scunthorpe · assassin</td>
+              <td>2 passed</td>
+            </tr>
+            <tr>
+              <th>Quoted word</th>
+              <td>Don’t say “shit”</td>
+              <td>Matched despite context</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>Try a custom policy.</strong> Add “boost club” in Configure filter, then type “Join
+        boost club”. Add the same phrase as an exception and scan again. The example applies
+        exceptions to both active rules.
+      </p>
+      <Lab kind={key} replay={replay} />
+      <details>
+        <summary>Desktop timing and mobile test apps</summary>
+        <p>
+          Five Rust release runs on an Apple Silicon Mac recorded p50 of 17.3–19.2 µs and p95 of
+          50.4–73.2 µs. Each run redacted “This game is sh1t.” 10,000 times on one session after 100
+          warmups. The 1.27 MiB download here is the browser module. Phone performance and installed
+          size remain unmeasured here.
+        </p>
+        <p>
+          Use the test apps on your oldest supported devices. Compare release builds with and
+          without the SDK. Record cold startup, warm p50 and p95, peak memory and size differences
+          with the same rules and message lengths.
+        </p>
+        <nav>
+          <a href="/guard/latency.txt" download>
+            Five desktop runs ↓
+          </a>
+          <a href="/guard/chat_latency.rs" download>
+            Rust timing test
+          </a>
+          {['flutter', 'ios', 'android'].map((platform, i) => (
+            <a href={source + 'test_apps/' + platform + '/README.md'}>
+              {['Flutter', 'iOS', 'Android'][i]} test app ↗
+            </a>
+          ))}
+        </nav>
+      </details>
+    </>
+  )}
+  {key === 'model' && (
+    <>
+      <h2 id="evidence-title">Real snapshots from Qwen2.5-7B-Instruct</h2>
+      <p>
+        How often did the leading token change? These llama.cpp captures compare three quantizations
+        against FP16 on the same 1,374 target positions across 64 prompts. The shop example above
+        uses simulated probabilities.
+      </p>
+      <div class="measurements">
+        <table>
+          <thead>
+            <tr>
+              <th>Variant</th>
+              <th>Flips</th>
+              <th>Mean TVD</th>
+              <th>Snapshot</th>
+              <th>Diff time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {audits.map((r) => (
+              <tr>
+                <th>{r.candidate.replace('llamacpp_', '').toUpperCase()}</th>
+                <td>
+                  {r.flips} ({(100 * r.flipRate).toFixed(2)}%)
+                </td>
+                <td>{r.tvd.map((n) => (100 * n).toFixed(2)).join('–')}%</td>
+                <td>{(r.bytes / 1024).toFixed(1)} KiB</td>
+                <td>{r.diffMs} ms</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Lab kind={key} replay={replay} />
+      <p>
+        <strong>
+          Inspect{' '}
+          <a href={source + 'src/posttune_audit/data/builtin_fast_v1.jsonl#L37'}>instruction_009</a>
+          .
+        </strong>{' '}
+        The prompt asks for a two-line summary of the pros and cons of 4-bit quantization. The top
+        choice changed at four positions with Q4_K_M, three with Q5_K_M and none with Q8_0. At
+        position eight, FP16 and Q8_0 favored token {audits[0].example.fp16}. Q5_K_M favored{' '}
+        {audits[1].example.candidate} and Q4_K_M favored {audits[2].example.candidate}. Check
+        generated answers for format and meaning before judging quality.
+      </p>
+      <nav>
+        <a href="/audit/qwen-snapshots.zip" download>
+          Download four snapshots + script ↓
+        </a>
+        <a href="/audit/compare.py" download>
+          Inspect compare.py
+        </a>
+        <a href={source + 'docs/research/parity_results.md'}>Capture details ↗</a>
+      </nav>
+      <details id="reproduce">
+        <summary>Reproduce the report or set a CI threshold</summary>
+        <p>
+          After <a href="#of-start-model">installing from source</a>, run these commands beside the
+          downloaded ZIP. The first comparison uses the project CLI. The included website script
+          checks all three variants and lists changed prompts.
+        </p>
+        <pre class="reproduce-command">{`python -m zipfile -e qwen-snapshots.zip snapshots
+cd snapshots
+posttune-audit diff llamacpp_fp16 llamacpp_q4_k_m --json
+python compare.py --max-flip 0.02`}</pre>
+        <p>
+          The script exits with status 1 if any flip rate exceeds your limit. These files pass at 3%
+          and fail at 2%. Choose a threshold using your own baseline. To check a new build, replace
+          the candidate files with compatible snapshots from that build.
+        </p>
+        <p>
+          TVD measures the probability mass that moved. The script also reports Jensen–Shannon
+          divergence, a measure of how different the distributions are. Both have bounds because
+          each snapshot omits low-ranked tokens. Sizes include each candidate’s manifest and tensor
+          file. Times are medians of five in-memory comparisons after one warmup on an Apple Silicon
+          Mac with Python 3.12. Loading and inference are excluded.
+        </p>
+      </details>
+    </>
+  )}
+  {key === 'runs' && (
+    <>
+      <h2 id="evidence-title">Search five saved Python runs</h2>
+      <p>
+        The interactive example simulates a sweep. This table uses records exported from a real RexF
+        SQLite database. Filter the saved spam scores without running the experiment again.
+      </p>
+      <label class="record-query">
+        Filter results{' '}
+        <select id="history-query">
+          <option value="">All levels</option>
+          {queries.map((query) => (
+            <option>{query}</option>
+          ))}
+        </select>
+      </label>
+      <div class="measurements">
+        <table>
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Correct</th>
+              <th>Junk caught</th>
+              <th>Real hidden</th>
+            </tr>
+          </thead>
+          <tbody>
+            {runs.map((r) => (
+              <tr data-hidden={r.metrics.hidden} data-caught={r.metrics.caught}>
+                <th>{r.parameters.level}</th>
+                <td>{r.metrics.correct}/12</td>
+                <td>{r.metrics.caught}</td>
+                <td>{r.metrics.hidden}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <nav>
+        <a href="/runs/dashboard.html" target="_blank" rel="noopener">
+          Open recorded dashboard ↗
+        </a>
+        <a href="/runs/history.json" download>
+          Run IDs + metrics ↓
+        </a>
+        <a href="/runs/trial.py" download>
+          Spam trial.py ↓
+        </a>
+        <a href="/runs/licenses.txt">Licenses</a>
+      </nav>
+      <Lab kind={key} replay={replay} />
+      <details>
+        <summary>Query SQLite again and inspect failures</summary>
+        <p>
+          A Python loop can try the same five values. RexF also records parameters and metrics for
+          later queries. After running the <a href="#of-start-runs">spam example</a>, open Python
+          again in the same directory. Choose a filter above to update the query. The default query
+          includes all five levels.
+        </p>
+        <pre id="history-code">{recorded('hidden >= 0')}</pre>
+        <p>
+          If the experiment raises an ordinary Python exception, run.single records a failed run.
+          Check run.failed() before trusting a ranking. Keep the data, dependencies, code revision
+          and seeds with the database if you need to reproduce results. Test recovery separately for
+          process interruptions.
+        </p>
+      </details>
+      <details>
+        <summary>Open the dashboard locally</summary>
+        <p>
+          The recorded dashboard adapts the project’s template to read five fixed records and serve
+          Chart.js locally. It disables polling and calculates the average from the records. For
+          your own database run this from the pinned checkout. The run.dashboard() shortcut has a
+          broken import there.
+        </p>
+        <pre>{`python -c "from rexf.dashboard.app import run_dashboard; run_dashboard()"`}</pre>
+        <p>
+          Use the localhost address printed by RexF. It tries port 8080 first. The original template
+          loads Chart.js from a CDN.
+        </p>
+      </details>
+    </>
+  )}
+  {key === 'cache' && (
+    <>
+      <h2 id="evidence-title">One workload, three implementations</h2>
+      <p>
+        Each preset replays the same sequence against JCacheX 2.0.1, Caffeine 3.2.2 and a plain
+        ConcurrentHashMap (Map in the table). The map has no entry limit. Neither cache faced
+        eviction pressure.
+      </p>
+      <Lab kind={key} replay={replay} />
+      <div class="measurements">
+        <table>
+          <thead>
+            <tr>
+              <th>Reads</th>
+              <th>Library</th>
+              <th>M ops/s</th>
+              <th>p99 ns</th>
+              <th>B/op</th>
+              <th>Stale</th>
+            </tr>
+          </thead>
+          <tbody>
+            {replay.map((r, i) => (
+              <tr class:list={{ divider: i % 3 === 0 }} data-reads={r.reads}>
+                <td>{r.reads * 5}%</td>
+                <th>{r.library === 'ConcurrentHashMap' ? 'Map' : r.library}</th>
+                <td>{r.rate}</td>
+                <td>{r.p99}</td>
+                <td>{r.allocation}</td>
+                <td>{r.stale}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>Check write visibility first.</strong> In the 20% read mix, JCacheX WRITE_HEAVY
+        returned an older value on{' '}
+        {replay.find((r) => r.reads === 4 && r.library === 'JCacheX')?.stale} of 200,000 reads. The
+        other cases had zero observed stale reads. All cases had zero misses. A second write-heavy
+        replay also returned stale values. Counts vary between runs.
+      </p>
+      <nav>
+        <a href="/cache/results.csv" download>
+          Raw results ↓
+        </a>
+        <a href="/cache/Replay.java" download>
+          Replay.java ↓
+        </a>
+        <a href="/cache/run.sh" download>
+          run.sh ↓
+        </a>
+      </nav>
+      <details id="method">
+        <summary>Method, limits and reproduction</summary>
+        <p>
+          macOS ARM64, JDK 17.0.21, 256 MiB heap. Each case uses a fresh JVM and one caller with 512
+          prefilled keys, no expiry and a configured maximum of 1,000 for both caches. Five warmup
+          rounds and five measured rounds replay 200,000 operations each with seed 42. Each read is
+          checked against the most recent completed put for its key.
+        </p>
+        <p>
+          Columns show median throughput in millions of operations per second, median round p99
+          latency in nanoseconds and median bytes allocated per operation on the caller thread.
+          Stale reads are totals. Timing includes instrumentation overhead. Background allocation,
+          retained heap, eviction and concurrent use need separate testing.
+        </p>
+        <p>
+          Save both source files together in an empty directory. With a POSIX shell, curl and JDK
+          17, download the pinned jars and rerun all nine cases.
+        </p>
+        <code>sh run.sh &gt; results.csv</code>
+      </details>
+      <details id="visibility-test">
+        <summary>Can a removed value reappear?</summary>
+        <p>
+          In a separate single-caller test, WRITE_HEAVY returned null just after removing “Soup” and
+          returned “Soup” 150 ms later with statistics disabled. This profile queues removals. Avoid
+          it for data that must disappear immediately. Test the behavior under your own timing and
+          load.
+        </p>
+        <nav>
+          <a href="/cache/Visibility.java" download>
+            Visibility.java ↓
+          </a>
+          <a href="/cache/visibility.csv" download>
+            Observed output ↓
+          </a>
+          <a
+            href={
+              source +
+              'jcachex-core/src/main/java/io/github/dhruv1110/jcachex/impl/WriteHeavyOptimizedCache.java#L147'
+            }
+          >
+            Removal code ↗
+          </a>
+        </nav>
+        <p>
+          After the replay downloads the dependencies, save Visibility.java beside Replay.java and
+          run <code>javac -cp '*' Visibility.java &amp;&amp; java -cp '.:*' Visibility</code>.
+        </p>
+      </details>
+    </>
+  )}
+</section>

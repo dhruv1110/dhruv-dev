@@ -1,0 +1,77 @@
+[
+  {
+    "run_id": "07227a41-ab8e-4fe8-b458-a2a054619d32",
+    "experiment_name": "check",
+    "status": "completed",
+    "start_time": "2026-12-26T00:41:30.509696",
+    "duration": 0.000289,
+    "parameters": {
+      "level": 5
+    },
+    "metrics": {
+      "correct": 6,
+      "hidden": 6,
+      "caught": 6
+    }
+  },
+  {
+    "run_id": "693d645c-f038-4648-b38c-71b289a981a0",
+    "experiment_name": "check",
+    "status": "completed",
+    "start_time": "2026-12-26T00:41:30.508303",
+    "duration": 0.000288,
+    "parameters": {
+      "level": 4
+    },
+    "metrics": {
+      "correct": 9,
+      "hidden": 3,
+      "caught": 6
+    }
+  },
+  {
+    "run_id": "426b4474-a967-4a1c-977b-79310f16f5ce",
+    "experiment_name": "check",
+    "status": "completed",
+    "start_time": "2026-12-26T00:41:30.505637",
+    "duration": 0.000251,
+    "parameters": {
+      "level": 3
+    },
+    "metrics": {
+      "correct": 10,
+      "hidden": 1,
+      "caught": 5
+    }
+  },
+  {
+    "run_id": "1fc66d55-60b9-4097-99bc-168d8face040",
+    "experiment_name": "check",
+    "status": "completed",
+    "start_time": "2026-12-26T00:41:30.503853",
+    "duration": 0.000352,
+    "parameters": {
+      "level": 2
+    },
+    "metrics": {
+      "correct": 9,
+      "hidden": 0,
+      "caught": 3
+    }
+  },
+  {
+    "run_id": "4d1dabff-f7c2-45f6-96b8-c0fc03bf6b1c",
+    "experiment_name": "check",
+    "status": "completed",
+    "start_time": "2026-12-26T00:41:30.501609",
+    "duration": 0.000387,
+    "parameters": {
+      "level": 1
+    },
+    "metrics": {
+      "correct": 8,
+      "hidden": 0,
+      "caught": 2
+    }
+  }
+]

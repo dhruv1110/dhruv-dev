@@ -1,0 +1,90 @@
+[
+  {
+    "candidate": "llamacpp_q8_0",
+    "positions": 1374,
+    "flips": 4,
+    "flipRate": 0.002911208151382824,
+    "jsd": [4.4957882090890914e-5, 0.0001263005785334951],
+    "tvd": [0.0017981226777838621, 0.0019109884713812636],
+    "diffMs": 365.5,
+    "bytes": 43503,
+    "changedPrompts": {
+      "reasoning_003": 1,
+      "reasoning_008": 1,
+      "reasoning_010": 1,
+      "json_003": 1
+    },
+    "example": {
+      "prompt": "instruction_009",
+      "position": 8,
+      "fp16": 24722,
+      "candidate": 24722
+    }
+  },
+  {
+    "candidate": "llamacpp_q5_k_m",
+    "positions": 1374,
+    "flips": 19,
+    "flipRate": 0.013828238719068414,
+    "jsd": [0.0022598713982223393, 0.002359849472274854],
+    "tvd": [0.012850644867423815, 0.012964794354675001],
+    "diffMs": 259.8,
+    "bytes": 41098,
+    "changedPrompts": {
+      "reasoning_002": 2,
+      "reasoning_003": 2,
+      "reasoning_004": 1,
+      "reasoning_005": 2,
+      "reasoning_009": 1,
+      "reasoning_010": 1,
+      "reasoning_011": 2,
+      "reasoning_014": 1,
+      "coding_002": 1,
+      "coding_003": 1,
+      "coding_010": 1,
+      "instruction_009": 3,
+      "json_008": 1
+    },
+    "example": {
+      "prompt": "instruction_009",
+      "position": 8,
+      "fp16": 24722,
+      "candidate": 646
+    }
+  },
+  {
+    "candidate": "llamacpp_q4_k_m",
+    "positions": 1374,
+    "flips": 31,
+    "flipRate": 0.022561863173216887,
+    "jsd": [0.004947406335509651, 0.005064824975732352],
+    "tvd": [0.02021891987794904, 0.020329808430781086],
+    "diffMs": 256.6,
+    "bytes": 42443,
+    "changedPrompts": {
+      "reasoning_002": 1,
+      "reasoning_003": 1,
+      "reasoning_005": 3,
+      "reasoning_006": 1,
+      "reasoning_008": 3,
+      "reasoning_009": 1,
+      "reasoning_010": 1,
+      "reasoning_011": 3,
+      "reasoning_012": 3,
+      "reasoning_013": 2,
+      "coding_002": 1,
+      "coding_005": 1,
+      "coding_008": 1,
+      "instruction_002": 2,
+      "instruction_009": 4,
+      "json_003": 2,
+      "json_008": 1
+    },
+    "example": {
+      "prompt": "instruction_009",
+      "position": 8,
+      "fp16": 24722,
+      "candidate": 54480
+    }
+  }
+]

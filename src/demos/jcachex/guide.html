@@ -1,24 +1,44 @@
 <aside class="guide" id="of-start-cache">
   <div class="guidecopy">
-    <h3>How JCacheX makes the choice</h3>
+    <h3>Test a profile in your app</h3>
     <p>
-      Each ready-made setup is called a profile. Give JCacheX an estimate when you create the cache.
-      It uses that estimate to choose how it stores and updates data. You can also pick a profile
-      yourself.
+      Add the dependency inside your Gradle dependencies block. Run the Java example and compare the
+      configuration summary with the slider. Choose a fixed profile to skip automatic selection.
     </p>
     <p class="limit">
-      This example changes only the number of reads and updates. JCacheX makes the choice at setup.
-      It doesn’t keep watching traffic and switching profiles.
+      Selection happens when the cache is built. Moving the slider models a new cache each time. A
+      profile is a starting point. Set expiry and test your workload before switching.
+    </p>
+    <p>
+      Check the hit rate with
+      <code>.recordStats()</code>
+      and
+      <code>cache.stats().hitRate()</code>
+      . Test updates, removal and expiry against your source of truth. For timed expiry, try
+      <code>.expireAfterWrite(Duration.ofMinutes(5))</code>
+      on the builder and verify the selected profile honors it.
     </p>
     <div class="refs">
-      <a href="https://dhruv1110.github.io/jcachex/getting-started" target="_blank" rel="noopener">
+      <a
+        href="https://github.com/dhruv1110/jcachex/blob/v2.0.1/README.md#cache-profiles"
+        target="_blank"
+        rel="noopener"
+      >
         Profile guide ↗
       </a>
-      <a href="https://dhruv1110.github.io/jcachex/spring" target="_blank" rel="noopener">
+      <a
+        href="https://github.com/dhruv1110/jcachex/tree/v2.0.1/example/springboot"
+        target="_blank"
+        rel="noopener"
+      >
         Spring Boot guide ↗
       </a>
-      <a href="https://dhruv1110.github.io/jcachex/migration" target="_blank" rel="noopener">
-        Switching libraries ↗
+      <a
+        href="https://github.com/dhruv1110/jcachex/blob/v2.0.1/jcachex-core/src/main/java/io/github/dhruv1110/jcachex/profiles/WorkloadCharacteristics.java"
+        target="_blank"
+        rel="noopener"
+      >
+        Selection thresholds ↗
       </a>
     </div>
     <small>JCacheX 2.0.1 · Java, Kotlin and Spring Boot</small>
@@ -30,6 +50,8 @@
         <option>Java · Let JCacheX pick</option>
         <option>Java · Pick a profile</option>
         <option>Spring Boot</option>
+        <option>Kotlin JVM</option>
+        <option>Java · From Caffeine</option>
       </select>
     </label>
     <b>Add this to Gradle</b>
@@ -37,5 +59,12 @@
     <b class="snippethead">Java example</b>
     <pre></pre>
     <p></p>
+    <button class="download-code">Download Gradle project ↓</button>
+    <div class="limit project-hint">
+      Unzip and run
+      <code>gradle run</code>
+      with Gradle 9.1 and JDK 17. The core example prints its profile and Soup. Spring service code
+      is a separate fragment for an existing app.
+    </div>
   </div>
 </aside>

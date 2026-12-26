@@ -10,6 +10,39 @@
     <button aria-pressed="true">Fewest mistakes</button>
     <button aria-pressed="false">Keep all real mail</button>
   </div>
+  <div class="kick-controls between" hidden>
+    <label>
+      Speed (m/s)
+      <select id="kick-speed">
+        <option>30</option>
+        <option>20</option>
+        <option value="20,30">20 + 30</option>
+      </select>
+    </label>
+    <label>
+      Budget
+      <select id="kick-budget">
+        <option value="0">All</option>
+        <option>10</option>
+        <option>5</option>
+      </select>
+    </label>
+  </div>
+  <div class="angle-grid" hidden>
+    <label>
+      First angle
+      <input id="angle-from" type="number" min="1" max="85" value="5" />
+    </label>
+    <label>
+      Last angle
+      <input id="angle-to" type="number" min="2" max="89" value="85" />
+    </label>
+    <label>
+      Step
+      <input id="angle-step" type="number" min="1" max="45" value="5" />
+    </label>
+    <p role="status"></p>
+  </div>
   <div class="plot">
     <svg viewBox="0 0 384 150" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="plotlabel"></div>

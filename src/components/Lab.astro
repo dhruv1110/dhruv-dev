@@ -1,0 +1,212 @@
+---
+import { readFileSync } from 'node:fs';
+import audits from '../data/audit.json';
+const { kind, replay } = Astro.props;
+const read = (path: string) => readFileSync('public/' + path, 'utf8').trim();
+---
+
+<div class="lab" id="lab">
+  {kind === 'privacy' && (
+    <>
+      <h3>Evaluate your own messages</h3>
+      <p>
+        One message per line, up to 200 lines and 240 UTF-16 units per message. Use a space after
+        each label. Prefix a line with + for an expected match or − for an expected pass. Unlabeled
+        lines count only toward match totals. The <a href="#of-privacy">current Chat policy</a> runs
+        locally.
+      </p>
+      <label for="batch">Test messages</label>
+      <textarea
+        rows="5"
+        id="batch"
+        spellcheck="false"
+        autocomplete="off"
+        maxlength="48500"
+      >{'+ This game is sh1t.\n- A trip to Scunthorpe.\n+ This game is s.h.i.t.\n- Don’t say “shit”'}</textarea>
+      <div class="lab-actions">
+        <button class="evaluate">Check messages</button>
+        <button class="export-report" disabled>
+          Download counts ↓
+        </button>
+      </div>
+      <p role="status" class="summary-line"></p>
+      <ol class="batch-results"></ol>
+      <details>
+        <summary>Inspect the 25 English terms · explicit language</summary>
+        <p class="word-list">{read('guard/terms.txt').split('\n').join(' · ')}</p>
+        <a href="/guard/terms.txt" download>
+          Download word list ↓
+        </a>
+      </details>
+    </>
+  )}
+  {kind === 'model' && (
+    <>
+      <h3>Would this build pass?</h3>
+      <label class="limit-row">
+        Maximum flip rate <input type="range" id="threshold" min="0" max="50" value="20" step="1" />
+        <output for="threshold">2.0%</output>
+      </label>
+      <div class="bars decisions-chart">
+        {audits.map((r) => (
+          <div>
+            <b>{r.candidate.slice(9).toUpperCase()}</b>
+            <span>
+              <i style={'width:' + r.flipRate * 2000 + '%'}></i>
+            </span>
+            <strong>{(r.flipRate * 100).toFixed(2)}%</strong>
+          </div>
+        ))}
+      </div>
+      <p class="summary-line" role="status"></p>
+      <p>
+        Example threshold for the included website script. Each bar spans 0–5%. A higher flip rate
+        can signal improvements or regressions.
+      </p>
+      <pre class="gate-command">python compare.py --max-flip 0.02</pre>
+      <label>
+        Inspect variant{' '}
+        <select id="variant">
+          {audits.map((r) => (
+            <option selected={r === audits[2]}>{r.candidate.slice(9).toUpperCase()}</option>
+          ))}
+        </select>
+      </label>
+      <p class="category-note"></p>
+      <div class="bars categories"></div>
+      <details>
+        <summary>How TVD and JSD measure drift</summary>
+        <p>
+          Total variation distance measures the fraction of probability mass that moved.
+          Jensen–Shannon divergence measures how different both distributions are from their
+          midpoint, in nats. Zero means identical. The axes below zoom in on the recorded means. The
+          colored band shows the lower and upper estimates.
+        </p>
+        <div class="bounds"></div>
+      </details>
+      <div class="lab-actions">
+        <button class="export-report">Download decision report ↓</button>
+        <a href="/audit/qwen.ipynb" download>
+          Qwen notebook ↓
+        </a>
+      </div>
+      <p>
+        Open the notebook with the installed Python package in the extracted snapshots folder. Run
+        the command there too. <a href="#reproduce">Reproduction steps ↓</a>
+      </p>
+    </>
+  )}
+  {kind === 'runs' && (
+    <>
+      <h3>Classify Iris flowers with nearest neighbors</h3>
+      <p>
+        Five successful RexF trials used{' '}
+        <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html">
+          scikit-learn’s Iris dataset
+        </a>
+        , 105 training rows and the same 45 validation rows. We used raw features and a stratified
+        split with seed 42. One split cannot establish general accuracy.
+      </p>
+      <label>
+        Neighbors{' '}
+        <select id="neighbors">
+          {[1, 3, 5, 7, 9].map((k) => (
+            <option selected={k === 5}>{k}</option>
+          ))}
+        </select>
+      </label>
+      <p class="summary-line" role="status"></p>
+      <div class="bars iris-bars"></div>
+      <div class="lab-actions">
+        <a href="/runs/iris.py" download>
+          iris.py ↓
+        </a>
+        <a href="/runs/iris.ipynb" download>
+          Classifier notebook ↓
+        </a>
+        <button class="export-report">Download trial report ↓</button>
+      </div>
+      <p>
+        Use a fresh <a href="#of-start-runs">source setup</a>. Save the script or notebook in the
+        checkout root. Use the same Python environment for the notebook kernel.
+      </p>
+      <pre>python -m pip install scikit-learn==1.10.0
+python iris.py</pre>
+      <details>
+        <summary>Inspect a failed run</summary>
+        <p>
+          The script deliberately tries zero neighbors. The function raises “Choose at least one
+          neighbor”. RexF records the failure and returns its ID. Inspect that ID with run.failed(),
+          then retry with a positive value. The best valid result here was 44/45 at five neighbors.
+        </p>
+        <pre>{read('runs/iris.py').split('# Record')[1].split('for k in')[0].split('\n').slice(1).join('\n').trim()}</pre>
+      </details>
+      <details>
+        <summary>Compare a Python loop with RexF</summary>
+        <p>
+          Both spam examples save five trials, keep levels with no hidden mail and select level 2
+          with three junk messages caught. The loop reuses its JSON file. With RexF, run the import
+          and final query again to read SQLite.
+        </p>
+        <div class="pair">
+          {['loop', 'query'].map((s, i) => (
+            <div>
+              <h4>{i ? 'RexF · SQLite' : 'Python · JSON'}</h4>
+              <pre>{read('runs/'+s+'.py')}</pre>
+              <a download href={'/runs/' + s + '.py'}>
+                {s}.py ↓
+              </a>
+            </div>
+          ))}
+        </div>
+      </details>
+    </>
+  )}
+  {kind === 'cache' && (
+    <>
+      <h3>Compare a measured workload</h3>
+      <div class="lab-actions">
+        <label>
+          Read share{' '}
+          <select id="bench-mix">
+            <option value="18">90%</option>
+            <option value="12">60%</option>
+            <option value="4">20%</option>
+          </select>
+        </label>
+        <label>
+          Measure{' '}
+          <select id="bench-metric">
+            <option>Throughput</option>
+            <option>p99 latency</option>
+            <option>Caller allocation</option>
+            <option>Stale reads</option>
+          </select>
+        </label>
+      </div>
+      <div class="bars cache-bars" data-replay={JSON.stringify(replay)}></div>
+      <p class="summary-line" role="status"></p>
+      <div class="lab-actions">
+        <button class="export-report">Download measured results ↓</button>
+        <a href="#method">Replay method ↓</a>
+      </div>
+      <details>
+        <summary>How a buffered update can affect reads</summary>
+        <div class="sequence">
+          <b>put("menu", "Soup")</b>
+          <span>→</span>
+          <b>remove("menu")</b>
+          <span>→</span>
+          <b>get → null</b>
+          <span>→</span>
+          <b>150 ms later → Soup</b>
+        </div>
+        <p>
+          Observed with statistics off. WRITE_HEAVY queues changes and checks a buffer on reads. The
+          trace shows the visible outcome. It cannot establish the precise ordering of background
+          work. <a href="#visibility-test">Inspect the removal test ↓</a>
+        </p>
+      </details>
+    </>
+  )}
+</div>

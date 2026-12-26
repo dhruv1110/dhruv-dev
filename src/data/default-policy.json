@@ -1,0 +1,21 @@
+{
+  "definitions": [
+    {
+      "id": "dev.dhruv.chat@v1",
+      "rules": [
+        {
+          "allowlist": [],
+          "detector": "profanityEn@v1",
+          "id": "english",
+          "onMatch": "redact",
+          "onUnavailable": "needsReview",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "id": "chat",
+  "packs": ["dev.dhruv.chat@v1"],
+  "schemaVersion": 2,
+  "version": "1"
+}
